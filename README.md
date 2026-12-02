@@ -1,97 +1,147 @@
-# RAW to DNG Developer 📸 (v0.93 Beta)
+---DE---
 
-![Vorschau der Benutzeroberfläche 1](screenshot.png)
-![Vorschau der Benutzeroberfläche 2](screenshot1.png)
-![Vorschau der Benutzeroberfläche 3](screenshot2.png)
+# RAW entwickeln (Develop RAW)
 
-Ein zu 100 % installationsfreies Web-Tool zur Archivierung und Entwicklung von RAW-Bilddateien. Die komplette Anwendung besteht aus einer **einzigen, autarken HTML-Datei namens `index.html`**. Sie läuft vollständig lokal in deinem Browser – es werden keinerlei Bilddaten auf einen Server hochgeladen oder im Internet verarbeitet.
-
-Das Tool wurde speziell dafür entwickelt, um proprietäre Kamera-RAWs (wie Nikon .NEF) in das zukunftssichere, offene **DNG-Format zur Archivierung** umzuwandeln. Zudem lassen sich DNG-Dateien direkt im Browser "entwickeln" und als lineares DNG, unkomprimiertes TIFF oder JPEG exportieren, um sie nahtlos in professionellen Bildbearbeitungsprogrammen weiterzuverarbeiten.
-
-## 🚀 Aktueller Status: v0.93 Beta
-Das Tool befindet sich im **Beta-Stadium** und wird aktiv weiterentwickelt. Es ist bereits **voll funktionsfähig**, stabil im Kern und bereit für deine Workflows.
-- **Neu in v0.93:** Im Exportmenü (sowohl bei 8-Bit als auch bei 16-Bit) gibt es nun die Option, ein DNG zu exportieren, welches das **originale DNG als Backup direkt mit beinhaltet**.
-
-## ⚠️ Wichtiger Kompatibilitätshinweis
-Aufgrund der genutzten modernen Browser-Technologien läuft diese Anwendung **ausschließlich unter Google Chrome und Microsoft Edge** (sowie anderen Chromium-basierten Browsern). Firefox und Safari werden aktuell nicht unterstützt.
-
-## ✨ Kern-Features
-- **Single-File-App:** Das gesamte Tool steckt in der einzelnen Datei `index.html`. Kein Setup, keine Abhängigkeiten, maximale Portabilität.
-- **Urlaubs- & Mobilbereit:** Perfekt für die Reise! Da es plattformunabhängig im Browser läuft, kannst du es im Urlaub auf dem Laptop, an fremden Desktop-Rechnern oder sogar direkt auf dem Smartphone/Tablet (unter Chrome/Edge) nutzen, um unterwegs RAWs zu checken oder umzuwandeln.
-- **100 % Local & Private:** Die Bildverarbeitung geschieht ausschließlich im Arbeitsspeicher deines Geräts (Client-Side). Deine Fotos bleiben sicher bei dir und belasten kein Datenvolumen durch Uploads.
-- **Nikon NEF-Unterstützung:** Liest nativ die gängigsten und bekanntesten Nikon .NEF-Formate direkt im Browser ein.
-- **Neu - Erweitertes DNG-Backup:** Exportiere deine DNGs wahlweise inklusive eingebettetem Original-DNG als sicheres Archivformat.
-- **Flexibler Entwicklungs-Export:** Öffne deine DNG-Dateien und exportiere sie mit präziser Kontrolle über die Farbtiefe (8-Bit oder 16-Bit) als JPEG, PNG oder TIFF.
-- **Preset-Management:** Sichere deine Entwicklungseinstellungen lokal oder lade Presets für eine schnelle Bearbeitung.
-- **Zweisprachig:** Volle Unterstützung für Deutsch und English.
-
-## 💻 Nutzung & Live-Test
-Du kannst das Tool auf zwei Arten nutzen und testen:
-
-### Methode 1: Lokal ausführen
-1. Lade dir die Datei `index.html` aus diesem Repository herunter.
-2. Öffne die Datei mit einem Doppelklick in **Google Chrome** oder **Microsoft Edge**.
-3. Ziehe deine NEF- oder DNG-Datei per Drag-and-Drop in das Fenster.
-
-### Methode 2: Direkt im Browser testen (GitHub Pages)
-Das Tool ist dank GitHub Pages direkt im Web einsatzbereit, ohne dass du etwas herunterladen musst. Klicke einfach auf den folgenden Link (wichtig: nutze Chrome oder Edge!):
-
-`https://github.io`
-
-*(Ersetze YOUR-GITHUB-USERNAME und YOUR-REPO-NAME mit deinen echten GitHub-Daten, sobald Pages aktiv ist).*
-
-## 🐛 Feedback & Fehler melden (Deine Mithilfe gesucht!)
-Da ich dieses Tool als Privatperson in meiner Freizeit pflege, besitze ich natürlich nicht alle Kameramodelle und mir liegen nicht die RAW-Dateien sämtlicher Kameras zum Testen vor. Ich bin hierbei auf die Mithilfe der Community angewiesen!
-
-Falls du das Tool ausprobierst und Fehler bemerkst, freue ich mich über deine Rückmeldung:
-- Wird eine deiner Nikon-NEF-Dateien nicht richtig erkannt?
-- Sieht ein geöffnetes Bild fehlerhaft aus oder stimmen die Farben nicht?
-- Stürzt die Anwendung bei einer bestimmten Datei ab?
-
-**Wichtig für die Zukunft:** Ich werde dieses Tool sehr gerne weiter pflegen und neue Kameramodelle hinzufügen – allerdings nur, wenn das Projekt auch wirklich Anklang findet und aktives Interesse in der Community besteht.
-
-Wenn du einen Fehler findest, erstelle bitte einfach hier auf GitHub ein **Issue**. Nenne darin dein Kameramodell und lade (falls möglich) eine fehlerhafte Beispiel-RAW-Datei hoch, damit ich den Fehler gezielt analysieren und nachbessern kann. Vielen Dank für deine Unterstützung!
-
-## 🛠️ Technische Details & Credits
-Dieses Projekt wurde auf Basis meiner funktionalen und visuellen Vorstellungen vollständig von der KI **Claude 3.5 Sonnet** entwickelt. Ziel war es, maximale Funktionalität in einer minimalen, serverlosen Architektur zu bündeln.
-
-## 📄 Lizenz
-Dieses Projekt ist unter der **GNU General Public License v3.0 (GPL-3.0)** lizenziert. Details findest du in der mitgelieferten `LICENSE`-Datei.
+Eine vollständige, browserbasierte und **nichtdestruktive RAW-Entwicklungs- und Bildbearbeitungs-Suite** in einer einzigen HTML-Datei (`index.html`). Keine Installation, kein Backend, kein Upload – alle Berechnungen laufen lokal und privat direkt im Browser.
 
 ---
 
-# English Description 🇬🇧
+## ✨ Hauptfunktionen
 
-## RAW to DNG Developer 📸 (v0.93 Beta)
-A 100% installation-free web tool for archiving and developing RAW image files. The entire application consists of a **single, self-contained HTML file named `index.html`**. It runs completely locally in your browser—no image data is uploaded to a server or processed over the internet.
+### 📷 RAW-Engine & Import
+* **Unterstützte Formate:** DNG (Bayer-RAW & Linear-DNG), Nikon NEF (komprimiert & unkomprimiert), TIFF (8/16 Bit, unkomprimiert & Deflate), JPEG sowie ein eigener PNG-Decoder (1/2/4/8/16 Bit, Adam7-Interlacing, Paletten & Alpha).
+* **Sensordaten-Verarbeitung:** Bilineares Demosaicing, automatische Schwarz-/Weißpegel-Erkennung, Objektivabschattungs-Korrektur (DNG `GainMap` / `OpcodeList2`), Highlight-Recovery und Kameraprofile.
+* **Metadaten-Inspektor:** Zeigt alle EXIF-, GPS-, IPTC-, XMP- und Nikon-MakerNote-Tags durchsuchbar an.
 
-## 🚀 Current Status: v0.93 Beta
-The tool is currently in **Beta** and is actively being developed. It is fully functional, stable at its core, and ready for your workflows.
-- **New in v0.93:** Added an export option for DNG files (both 8-bit and 16-bit) that **embeds the original DNG file as a backup** inside the output.
+### 🎨 Globale Entwicklung & Farbe
+* **Basis & Tonwerte:** Belichtung (EV), Kontrast, Lichter, Schatten, **Lichter/Schatten retten**, Weiß, Schwarz, **Struktur** (kantenschonender Mikrokontrast), **Ambiente**, Klarheit, Dunst entfernen, Dynamik und Sättigung.
+* **Weißabgleich:** Temperatur & Tönung inkl. **Graupunkt-Pipette**.
+* **Tonwertkorrektur (Levels):** Histogramm-Spreizung (Schwarz-, Gamma-, Weißpunkt) und Tonwertumfang für RGB sowie R, G, B einzeln – inkl. **Auto-Tonwert**.
+* **Gradationskurve:** Interaktive Spline-Kurve für RGB sowie Rot, Grün und Blau getrennt.
+* **HSL-Panel:** Gezielte Anpassung von **Farbton, Sättigung und Luminanz** über 8 Farbbereiche.
+* **Automatik:** Ein-Klick-Optimierung für Weißabgleich, Belichtung und Kontrast.
 
-## ⚠️ Important Compatibility Note
-Due to the modern browser technologies utilized, this application runs **exclusively on Google Chrome and Microsoft Edge** (and other Chromium-based browsers). Firefox and Safari are currently not supported.
+### 🔍 Optik & Geometrie
+* **Chromatische Aberration:** Automatische Erkennung und manuelle Korrektur von Farbquerfehlern (Rot/Cyan, Blau/Gelb) sowie **Randfarben entfernen** (Purpur/Grün-Defringing).
+* **Vignette:** Stärke, Mittelpunkt, Weichheit und Rundheit (elliptisch bis rechteckig).
+* **Tiefenunschärfe (Lens Blur):** Radialer und linearer (Tilt-Shift) Unschärfeverlauf mit Fokusbereich, Übergang, Position und Drehung.
+* **Transformieren & Ausrichten:** Perspektivkorrektur (Vertikal/Horizontal), Zoom, Seitenverhältnis, Verschieben X/Y, 90°-Schritte, freie Drehung sowie **Mit Linie ausrichten** (Horizont-Werkzeug).
+* **Zuschnitt-Rahmen:** Interaktiver Rahmen mit Seitenverhältnissen (`Frei`, `1:1`, `4:3`, `3:2`, `16:9`), Hoch-/Querformat und Kompositionshilfen (**Drittel-/Goldener-Schnitt-Raster** & **Goldene Spirale**).
+
+### 🖌️ Lokale Retusche, Ebenen & Text
+* **Reparieren & Stempel:** Inhaltsbasierter Bereichsreparatur-Pinsel mit automatischer Quellsuche sowie Kopierstempel (Quelle per `Strg + Klick`) – auch in der Zoom-Ansicht nutzbar.
+* **Abwedeln / Aufwedeln:** Lokales Aufhellen und Abdunkeln getrennt für Tiefen, Mitteltöne und Lichter.
+* **Verlaufsfilter:** Bis zu 6 frei positionierbare Farbverläufe mit HSV-Farbrad, Hex-Eingabe und 5 Füllmethoden (Normal, Multiplizieren, Negativ multiplizieren, Weiches Licht, Farbe).
+* **Verflüssigen (Liquify):** Gitterbasiertes Verformungswerkzeug (Verschieben, Aufblähen, Zusammenziehen, Wirbeln rechts/links, Rekonstruieren).
+* **Pinsel, Ebenen & Text:** Bis zu 24 Ebenen für Pinselstriche (Rund, Quadratisch, Flach, Radierer) und frei dreh- sowie skalierbare Text-Ebenen.
+
+### 💾 Export & Nichtdestruktiver Workflow
+* **RAW (Nichtdestruktiv):** Exportiert DNG-Dateien unter Beibehaltung der unveränderten Original-Bayer-Sensordaten inklusive eingebetteter Entwicklungseinstellungen, Vorschau und Byte-für-Byte-Verifizierung.
+* **8 Bit:** JPEG (100 %), PNG, PDF (JPEG 100 % & verlustfrei Flate), TIFF (Deflate & unkomprimiert), Linear-DNG sowie DNG mit eingebetteter Originaldatei.
+* **16 Bit:** PNG (verlustfrei), PDF (16 Bit Flate), TIFF (Deflate & unkomprimiert), Linear-DNG sowie DNG mit eingebetteter Originaldatei.
+* **Presets:** Alle Einstellungen lassen sich als `.txt`-Datei speichern und wieder laden (oder direkt aus gespeicherten DNG/TIFF-Dateien übernehmen).
+
+---
+
+## ⚡ Performance & Bedienung
+* **Multi-Threading:** Nutzt bis zu 6 **Web Worker** für die parallele Berechnung der Vorschau in Echtzeit.
+* **Adaptive Vorschau:** Skaliert die Vorschau beim Ziehen von Reglern auf langsameren Geräten dynamisch herunter und rendert beim Loslassen sofort in voller Auflösung.
+* **Touch-Optimierung:** Auf Touchscreens werden Regler erst nach kurzem Halten (0,25 s) gegriffen, um versehentliches Verstellen beim Scrollen zu verhindern.
+* **Zweisprachig:** Vollständige Benutzeroberfläche auf **Deutsch** und **Englisch**.
+
+---
+
+## ⌨️ Tastenkombinationen & Tipps
+
+| Aktion | Kürzel / Bedienung |
+| :--- | :--- |
+| **Clipping-Warnung** (Lichter rot / Schatten blau) | `J` |
+| **Zoom-Ansicht** umschalten / schließen | `Doppelklick` aufs Bild oder `Esc` |
+| **Zoomstufe ändern** (25 % – 200 %) | `Strg + Mausrad` |
+| **Bild im Zoom verschieben** (bei aktivem Pinsel) | `Umschalt + Ziehen` |
+| **Stempel-Quelle festlegen** | `Strg + Klick` (macOS: `Cmd + Klick`) |
+| **Letzten Pinselstrich rückgängig machen** | `Strg + Z` (macOS: `Cmd + Z`) |
+| **Regler auf Standardwert zurücksetzen** | `Doppelklick` auf Regler oder Beschriftung |
+| **Exakten Wert eingeben** | `Klick` auf die Zahl neben dem Regler |
+| **Feineinstellung mit Trackpad** | `Zwei-Finger-Wischen` horizontal über den Regler |
+
+---
+
+## 🚀 Verwendung
+1. Lade die Datei `index.html` herunter oder klone das Repository.
+2. Öffne die `index.html` in einem modernen Browser (Chrome, Edge, Firefox, Safari) – oder hoste sie statisch über GitHub Pages.
+3. Ziehe eine Bilddatei per Drag & Drop in das Fenster oder klicke auf **„Öffnen …“**.
+
+--- EN ---
+
+# Develop RAW (RAW entwickeln)
+
+A complete, browser-based, **non-destructive RAW developer and photo editing suite** packed into a single HTML file (`index.html`). Zero installation, zero backend, zero uploads—all image processing runs locally and privately in your browser.
+
+---
 
 ## ✨ Key Features
-- **Single-File App:** The entire tool is contained within the single file `index.html`. No setup, no dependencies.
-- **Vacation & Mobile Ready:** Perfect for traveling! Since it runs platform-independently in the browser, you can use it on your laptop during vacation, on public desktop computers, or even directly on your smartphone/tablet (using Chrome/Edge) to check or convert RAWs on the go.
-- **100% Local & Private:** Image processing happens entirely within your device's local memory (client-side). Your photos stay safe with you, and no mobile data volume is wasted on uploads.
-- **Nikon NEF Support:** Natively reads the most common and well-known Nikon .NEF formats.
-- **New - Advanced DNG Backup:** Export DNG files with the option to embed the original DNG file as a secure archive.
-- **Flexible Development Export:** Open DNG files and export them with precise control over color depth (8-bit or 16-bit) as JPEG, PNG, or TIFF.
 
-## 💻 Usage & Live Test
-### Method 1: Run Locally
-1. Download the `index.html` file from this repository.
-2. Open the file with a double-click in **Google Chrome** or **Microsoft Edge**.
-3. Drag and drop your NEF or DNG file into the window.
+### 📷 RAW Engine & Import
+* **Supported Formats:** DNG (Bayer RAW & Linear DNG), Nikon NEF (compressed & uncompressed), TIFF (8/16-bit, uncompressed & Deflate), JPEG, plus a built-in PNG decoder (1/2/4/8/16-bit, Adam7 interlacing, palettes & alpha).
+* **Sensor Processing:** Bilinear demosaicing, automatic black/white level detection, lens shading correction (DNG `GainMap` / `OpcodeList2`), highlight recovery, and camera color profiles.
+* **Metadata Inspector:** Searchable viewer for all EXIF, GPS, IPTC, XMP, and Nikon MakerNote tags.
 
-### Method 2: Test Directly in the Browser (GitHub Pages)
-`https://github.io`
+### 🎨 Global Tone & Color
+* **Basic & Tone:** Exposure (EV), Contrast, Highlights, Shadows, **Recover Highlights/Shadows**, Whites, Blacks, **Structure** (edge-aware micro-contrast), **Ambiance**, Clarity, Dehaze, Vibrance, and Saturation.
+* **White Balance:** Temperature & Tint sliders plus an interactive **Eyedropper**.
+* **Levels:** Histogram-based input spread (black point, gamma, white point) and output levels for RGB as well as individual R, G, B channels—including **Auto Levels**.
+* **Tone Curve:** Interactive cubic spline curve for RGB and individual Red, Green, and Blue channels.
+* **HSL Panel:** Targeted **Hue, Saturation, and Luminance** adjustments across 8 color ranges.
+* **Auto Enhance:** One-click optimization for white balance, exposure, and contrast.
 
-*(Replace YOUR-GITHUB-USERNAME and YOUR-REPO-NAME with your actual GitHub data once Pages is activated).*
+### 🔍 Optics & Geometry
+* **Chromatic Aberration:** Automatic detection and manual correction for lateral CA (Red/Cyan, Blue/Yellow) plus **Remove Fringing** (Purple/Green defringe).
+* **Vignette:** Amount, Midpoint, Feather, and Roundness (elliptical to rectangular).
+* **Lens Blur:** Radial and linear (tilt-shift) depth-of-field blur with focus area, transition, position, and rotation controls.
+* **Transform & Straighten:** Perspective correction (Vertical/Horizontal), Zoom, Aspect Ratio, Shift X/Y, 90° steps, free angle rotation, and a **Straighten with Line** horizon tool.
+* **Crop Frame:** Interactive crop overlay with aspect ratio presets (`Free`, `1:1`, `4:3`, `3:2`, `16:9`), orientation toggle, and composition guides (**Rule-of-Thirds Grid** & **Golden Spiral**).
 
-## 🐛 Feedback & Bug Reports (Your Help Needed!)
-Since I am developing this tool as a private individual in my spare time, I obviously do not own every camera model, nor do I have access to sample RAW files from every camera out there to test them. Therefore, I highly rely on the community's help!
+### 🖌️ Local Retouching, Layers & Text
+* **Heal & Clone:** Content-aware spot healing brush with automatic source matching and a clone stamp tool (`Ctrl + Click` to set source)—also usable directly inside the zoom view.
+* **Dodge / Burn:** Local lightening and darkening targeted separately at Shadows, Midtones, or Highlights.
+* **Graduated Filters:** Up to 6 interactive linear gradients with an HSV color wheel, hex input, and 5 blend modes (Normal, Multiply, Screen, Soft Light, Color).
+* **Liquify:** Mesh-based warping tool supporting Push, Bloat, Pinch, Twirl (clockwise/counter-clockwise), and Reconstruct.
+* **Brush, Layers & Text:** Up to 24 layers supporting brush strokes (Round, Square, Flat, Eraser) and rotatable, scalable text layers.
 
-If you find a bug, please just open an **Issue** here on GitHub. Mention your camera model and (if possible) provide a sample RAW file that causes the issue so I can analyze and fix it. Thank you so much for your support!
+### 💾 Export & Non-Destructive Workflow
+* **RAW (Non-Destructive):** Saves DNG files while keeping the original Bayer sensor data untouched byte-for-byte, embedding all edit parameters and a full preview with automated verification.
+* **8-Bit:** JPEG (100%), PNG, PDF (JPEG 100% & lossless Flate), TIFF (Deflate & uncompressed), Linear DNG, and DNG with embedded original file.
+* **16-Bit:** PNG (lossless), PDF (16-bit Flate), TIFF (Deflate & uncompressed), Linear DNG, and DNG with embedded original file.
+* **Settings Portability:** Save and load presets as `.txt` files or restore edits directly from previously exported DNG/TIFF files.
+
+---
+
+## ⚡ Performance & UX
+* **Multi-Threading:** Utilizes up to 6 **Web Workers** for parallel, real-time preview rendering.
+* **Adaptive Preview:** Dynamically downscales the preview while dragging sliders on slower devices and renders full preview resolution immediately upon release.
+* **Touch-Friendly:** On touchscreens, sliders require a brief 0.25s hold before grabbing so scrolling through the sidebar never causes accidental edits.
+* **Bilingual UI:** Instant switching between **English** and **German**.
+
+---
+
+## ⌨️ Shortcuts & Controls
+
+| Action | Shortcut / Gesture |
+| :--- | :--- |
+| **Toggle Clipping Warning** (blown highlights red / crushed shadows blue) | `J` |
+| **Toggle / Exit Zoom View** | `Double-click` image or `Esc` |
+| **Change Zoom Level** (25% – 200%) | `Ctrl + Mouse Wheel` |
+| **Pan Image While Zoomed** (with active brush) | `Shift + Drag` |
+| **Set Clone Stamp Source** | `Ctrl + Click` (macOS: `Cmd + Click`) |
+| **Undo Last Brush Stroke** | `Ctrl + Z` (macOS: `Cmd + Z`) |
+| **Reset Slider to Default** | `Double-click` slider or label |
+| **Enter Exact Numeric Value** | `Click` the number next to any slider |
+| **Fine-Tune with Trackpad** | `Two-finger horizontal swipe` over a slider |
+
+---
+
+## 🚀 Getting Started
+1. Download `index.html` or clone this repository.
+2. Open `index.html` in any modern web browser (Chrome, Edge, Firefox, Safari) or deploy it statically via GitHub Pages.
+3. Drag and drop a photo onto the canvas or click **“Open …”**.
