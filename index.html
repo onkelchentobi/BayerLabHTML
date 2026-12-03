@@ -17,7 +17,7 @@ input[type=range]{width:100%}input[type=file]{display:none}
 .dd{position:relative}
 .menu{position:absolute;top:100%;left:0;margin-top:4px;z-index:20;min-width:270px;background:var(--bg2);border:1px solid #444;border-radius:8px;padding:6px;box-shadow:0 6px 20px #000a}
 .menu[hidden]{display:none}
-#zv{max-width:none;max-height:none;cursor:grab;touch-action:none}#zb.on{background:#3b5f99;border-color:#6a8ec8}
+#zv{max-width:none;max-height:none;cursor:grab;touch-action:none}
 #ba{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ba.on,#cb.on{background:#3b5f99;border-color:#6a8ec8}
 .menu button{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:14px;text-align:left;background:none;border:0;padding:7px 10px}
 .menu button:hover{background:#3d3d3d}.menu small{color:var(--mu);font-size:11px}
@@ -43,23 +43,15 @@ input[type=range]{width:100%}input[type=file]{display:none}
 <div class="mh">8 Bit</div>
 <button data-t="jpg">JPEG<small>Qualität 100 %</small></button>
 <button data-t="png">PNG<small>verlustfrei</small></button>
-<button data-t="pdfj">PDF<small>JPEG, Qualität 100 %</small></button>
-<button data-t="pdf8">PDF<small>verlustfrei (Flate)</small></button>
 <button data-t="tifz8">TIFF<small>Deflate-komprimiert</small></button>
-<button data-t="tif8">TIFF<small>unkomprimiert, mit Vorschau</small></button>
 <button data-t="dng8">DNG<small>Linear-DNG, mit Vorschau</small></button>
-<button data-t="dng8o">DNG mit Original<small>+ Original, wiederherstellbar</small></button>
 <div class="mh">16 Bit</div>
 <button data-t="png16">PNG<small>verlustfrei, komprimiert</small></button>
-<button data-t="pdf">PDF<small>16 Bit, verlustfrei (Flate)</small></button>
 <button data-t="tifz">TIFF<small>Deflate-komprimiert</small></button>
-<button data-t="tif">TIFF<small>unkomprimiert, mit Vorschau</small></button>
 <button data-t="dng">DNG<small>Linear-DNG, mit Vorschau</small></button>
-<button data-t="dngo">DNG mit Original<small>+ Original, wiederherstellbar</small></button>
 </div></div>
-<button id="es">Einstellungen speichern</button><label class="btn">Einstellungen laden<input type="file" id="fl" accept=".txt,.dng,.tif,.tiff"></label>
 <button id="ba" title="Gedrückt halten: Original anzeigen">Vorher/Nachher</button>
-<button id="zb" title="Zoom auf 100 % (Schärfe beurteilen) · Doppelklick auf das Bild zoomt an die Stelle · Ziehen verschiebt">Zoom 100 %</button><select id="zs" title="Zoomstufe (Strg + Mausrad)"><option value="25">25 %</option><option value="50">50 %</option><option value="75">75 %</option><option value="100" selected>100 %</option><option value="150">150 %</option><option value="200">200 %</option></select>
+<select id="zs" title="Zoomstufe (Strg + Mausrad)"><option value="fit" id="zfit" selected>Einpassen</option><option value="25">25 %</option><option value="50">50 %</option><option value="75">75 %</option><option value="100">100 %</option><option value="150">150 %</option><option value="200">200 %</option></select>
 <button id="cb" title="Clipping-Warnung (Taste J): überbelichtete Stellen rot, abgesoffene Schatten blau">Clipping</button>
 <button id="au" title="Automatik: Belichtung, Weißabgleich und Kontrast">Auto</button><button id="rs">Zurücksetzen</button>
 <select id="lang" aria-label="Sprache / Language" style="margin-left:auto"><option value="de">Deutsch</option><option value="en">English</option></select></header>
@@ -89,7 +81,7 @@ const EN={
 'Farbprofil':'Color profile','Rand abgeschnitten L / R / O / U':'Edge cropped L / R / T / B',' Karte(n) angewendet':' map(s) applied','Objektivabschattung (GainMap)':'Lens shading (GainMap)',
 'Kamera unbekannt':'Camera unknown','Rohdaten (Bayer)':'Raw data (Bayer)','Allgemeines Standardprofil':'Generic default profile','Rand abgeschnitten (L/R/O/U)':'Edge cropped (L/R/T/B)',
 'Zuschnitt aus dieser Sitzung übernommen':'Crop taken over from this session','Weißabgleich: geschätzt (Pipette nutzen)':'White balance: estimated (use the eyedropper)','Schwarzwert: geschätzt':'Black level: estimated',
-'Objektivabschattung (GainMap) korrigiert':'Lens shading (GainMap) corrected','Enthält gespeicherte Entwicklungseinstellungen (über „Einstellungen laden“ übernehmbar)':'Contains saved development settings (can be applied via “Load settings”)','Original und Einstellungen aus dem DNG wiederhergestellt':'Original and settings restored from the DNG','Keine Entwicklungseinstellungen in dieser Datei gefunden.':'No development settings found in this file.',
+'Objektivabschattung (GainMap) korrigiert':'Lens shading (GainMap) corrected','Enthält gespeicherte Entwicklungseinstellungen':'Contains saved development settings','Original und Einstellungen aus dem DNG wiederhergestellt':'Original and settings restored from the DNG','Keine Entwicklungseinstellungen in dieser Datei gefunden.':'No development settings found in this file.',
 'Aufnahme':'Captured','Zeit / Blende':'Shutter / Aperture','Brennweite':'Focal length','Blitz':'Flash','Messung':'Metering','Fokusfeld':'Focus point','KB':'35 mm eq.',
 'an (ausgelöst)':'on (fired)','aus':'off','unbekannt':'unknown','Durchschnitt':'Average','Mittenbetont':'Center-weighted','Mehrfeld-Spot':'Multi-spot','Teilmessung':'Partial','andere':'other','Nr. ':'No. ',
 'Feld ':'Point ','Modus ':'Mode ','Einzelfeld':'Single point','Dynamisch':'Dynamic','Dynamisch (nächstes Objekt)':'Dynamic (closest subject)','Gruppe dynamisch':'Group dynamic','Einzelfeld (weit)':'Single point (wide)','Dynamisch (weit)':'Dynamic (wide)',
@@ -1295,9 +1287,9 @@ function wkMsg(e){
  ba.oncontextmenu=e=>e.preventDefault()}
 // ---------- Zoom 100 % (Ausschnitt in voller Auflösung, mit allen Einstellungen, zum Beurteilen der Schärfe) ----------
 const zm={on:false,cx:0,cy:0,c:null,s:1},zv=$('#zv'),zx=zv.getContext('2d');let zr=0,zd=null;
-function zoomOff(){zm.on=false;zm.c=null;cancelAnimationFrame(zr);zv.style.display='none';$('#cv').style.display=R&&pv?'block':'none';$('#zb').classList.remove('on');if(HDIRTY){HDIRTY=false;if(R&&R===HDR_R&&pv0){rotPv();draw()}}}
+function zoomOff(){zm.on=false;zm.c=null;cancelAnimationFrame(zr);zv.style.display='none';$('#cv').style.display=R&&pv?'block':'none';$('#zs').value='fit';if(HDIRTY){HDIRTY=false;if(R&&R===HDR_R&&pv0){rotPv();draw()}}}
 function zoomOn(fx0,fy0){if(!R||!pv)return;const g=geo(R.aw,R.ah);zm.cx=(fx0==null?.5:fx0)*g.OW;zm.cy=(fy0==null?.5:fy0)*g.OH;zm.on=true;setPick(false);
- $('#cv').style.display='none';zv.style.display='block';$('#zb').classList.add('on');draw()}
+ $('#cv').style.display='none';zv.style.display='block';$('#zs').value=Math.round(zm.s*100);draw()}
 function zoomRender(){
  const g=geo(R.aw,R.ah),OW=g.OW,OH=g.OH,dpr=window.devicePixelRatio||1,box=$('#st'),
   vw=Math.max(32,Math.min(OW,Math.floor((box.clientWidth-24)*dpr/zm.s))),vh=Math.max(32,Math.min(OH,Math.floor((box.clientHeight-24)*dpr/zm.s)));
@@ -1315,12 +1307,11 @@ function zoomRender(){
  fx(d,w2,h2,4,255,{sc,A:fx.A,ssc:Math.max(OW,OH)/Math.max(R.aw,R.ah)});post2(d,w2,h2,4,255,{x0:xa,y0:ya,FW:OW,FH:OH});if(clipOn)clipMark(d,w2*h2);
  zm.x0=x0;zm.y0=y0;zv.width=vw;zv.height=vh;zv.style.width=vw*zm.s/dpr+'px';zv.style.height=vh*zm.s/dpr+'px';zv.style.imageRendering=zm.s>1?'pixelated':'auto';
  zx.putImageData(id,-(x0-xa),-(y0-ya),x0-xa,y0-ya,vw,vh);ovDraw()}
-$('#zb').onclick=()=>{if(zm.on)zoomOff();else{if(zm.s!=1)zoomStep(100);zoomOn()}};
 $('#cv').ondblclick=e=>{if(pick||TOOL||!R||!pv)return;const r=e.currentTarget.getBoundingClientRect();zoomOn((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
 zv.ondblclick=()=>zoomOff();
 const ZS=[25,50,75,100,150,200];
 function zoomStep(p){zm.s=p/100;$('#zs').value=p;zm.c=null;if(zm.on&&R&&pv)zoomRender()}
-$('#zs').onchange=()=>{zoomStep(+$('#zs').value);if(!zm.on)zoomOn()};
+$('#zs').onchange=()=>{const v=$('#zs').value;if(v=='fit')return zoomOff();zoomStep(+v);if(!zm.on)zoomOn()};
 zv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const i=ZS.indexOf(Math.round(zm.s*100));zoomStep(ZS[Math.max(0,Math.min(ZS.length-1,i+(e.deltaY<0?1:-1)))])},{passive:false});
 zv.onpointerdown=e=>{if(TOOL&&TOOL!='frame'&&TOOL!='line'&&!e.shiftKey&&e.button==0){if(zhOn())zhDown(e);return}zd={x:e.clientX,y:e.clientY,cx:zm.cx,cy:zm.cy};zv.setPointerCapture(e.pointerId);zv.style.cursor='grabbing'};
 zv.onpointermove=e=>{if(zhOn())zhMove(e);if(!zd)return;const k=window.devicePixelRatio||1;zm.cx=zd.cx-(e.clientX-zd.x)*k/zm.s;zm.cy=zd.cy-(e.clientY-zd.y)*k/zm.s;cancelAnimationFrame(zr);zr=requestAnimationFrame(()=>{if(zm.on&&R&&pv)zoomRender()})};
@@ -1349,7 +1340,7 @@ function setSum(){const m=R.sum||{},de=LANG=='de',D=m.datum,
  rows=[['Datei',R.fname],['Aufnahme',dat],['ISO',m.iso],['Zeit / Blende',[m.zeit,m.blende].filter(Boolean).join(' · ')],['Brennweite',bw],['Blitz',bl],['Messung',me],['Fokusfeld',foc]],
  esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
  $('#sum').innerHTML=rows.map(([k,v])=>`<b>${T(k)}</b><span>${v?esc(v):'–'}</span>`).join('')}
-function setInfo(){$('#info').textContent=`${R.cam||T('Kamera unbekannt')}\n${R.aw} × ${R.ah} px · ${R.bps} Bit · ${R.cfa?T('Rohdaten (Bayer)'):'RGB'}`+(R.prof?`\n${T('Farbprofil')}: ${T(R.prof)}`:'')+(R.crop?`\n${T('Rand abgeschnitten (L/R/O/U)')}: ${R.crop.join(' / ')} px`:'')+(R.sessCrop?'\n'+T('Zuschnitt aus dieser Sitzung übernommen'):'')+(R.autoWB?'\n'+T('Weißabgleich: geschätzt (Pipette nutzen)'):'')+(R.blEst?'\n'+T('Schwarzwert: geschätzt')+' ('+R.blEst+')':'')+(R.gm?'\n'+T('Objektivabschattung (GainMap) korrigiert'):'')+(R.restored?'\n'+T('Original und Einstellungen aus dem DNG wiederhergestellt'):R.devSet?'\n'+T('Enthält gespeicherte Entwicklungseinstellungen (über „Einstellungen laden“ übernehmbar)'):'')}
+function setInfo(){$('#info').textContent=`${R.cam||T('Kamera unbekannt')}\n${R.aw} × ${R.ah} px · ${R.bps} Bit · ${R.cfa?T('Rohdaten (Bayer)'):'RGB'}`+(R.prof?`\n${T('Farbprofil')}: ${T(R.prof)}`:'')+(R.crop?`\n${T('Rand abgeschnitten (L/R/O/U)')}: ${R.crop.join(' / ')} px`:'')+(R.sessCrop?'\n'+T('Zuschnitt aus dieser Sitzung übernommen'):'')+(R.autoWB?'\n'+T('Weißabgleich: geschätzt (Pipette nutzen)'):'')+(R.blEst?'\n'+T('Schwarzwert: geschätzt')+' ('+R.blEst+')':'')+(R.gm?'\n'+T('Objektivabschattung (GainMap) korrigiert'):'')+(R.restored?'\n'+T('Original und Einstellungen aus dem DNG wiederhergestellt'):R.devSet?'\n'+T('Enthält gespeicherte Entwicklungseinstellungen'):'')}
 async function open(f){
  msg(T('Lade ')+f.name+' …');await tick();
  try{let buf=await f.arrayBuffer(),fname=f.name,fsize=f.size,dev=null;
@@ -1559,7 +1550,6 @@ document.addEventListener('click',e=>{if(!mn.contains(e.target))closeM()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeM();setPick(false)}});
 const settingsText=full=>'[Entwicklung]\n'+S.map(([k])=>k+'='+P[k]).join('\n')+'\nkurve='+cstr(CP[0])+'\nkurve_r='+cstr(CP[1])+'\nkurve_g='+cstr(CP[2])+'\nkurve_b='+cstr(CP[3])+'\nhsl='+HSLV.join(',')+'\nlv='+LVV.map(q=>q.join(',')).join(';')+'\nlbl='+(+P.lbl||0)+'\nxf='+xfStr()+'\nhs='+hsStr()+'\nliq='+lqStr()+'\npn='+pnStr()+'\nfr='+frStr()+'\ndb='+JSON.stringify(DBO.map(o=>[o.x,o.y,o.r,o.k,o.mode,o.range,o.grp].map(v=>+(+v).toFixed(5))))+'\ngf='+JSON.stringify(GFS.map(g=>[g.on,g.mode,g.x0,g.y0,g.x1,g.y1,g.r,g.g,g.b,g.amt].map(v=>+(+v).toFixed(5))))+'\n'+(full?'rot_q='+ROT.q+'\nrot_a='+ROT.a+'\n'+['l','r','t','b'].map(k=>'crop_'+k+'='+$('#z_'+k).value).join('\n')+'\n':'');
 const DEVTAG='RAWENTWICKELN\0';
-$('#es').onclick=()=>R&&save(new Blob([settingsText()],{type:'text/plain'}),name+'.txt');
 // Einstellungen aus einer DNG/TIFF-Datei lesen (privates Tag 50740)
 function devFromTiff(buf){{const rd=rdvRead(buf);if(rd)return rd.settings}try{const dv=new DataView(buf),le=dv.getUint16(0)==0x4949;if(dv.getUint16(2,le)!=42)return null;
  const o=dv.getUint32(4,le),n=dv.getUint16(o,le);
@@ -1578,16 +1568,13 @@ function origFromTiff(buf){try{const dv=new DataView(buf),le=dv.getUint16(0)==0x
   if(t==65100&&c>4){const q=dv.getUint32(e+8,le);d=buf.slice(q,q+c)}
   if(t==65101){const q=c>4?dv.getUint32(e+8,le):e+8;nm=String.fromCharCode(...new Uint8Array(buf,q,Math.max(0,c-1)))}}
  return d?{data:d,name:nm}:null}catch(x){}return null}
-$('#fl').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';let txt;const hd=new Uint8Array(await f.slice(0,4).arrayBuffer());
- if(hd[2]==42||hd[3]==42){txt=devFromTiff(await f.arrayBuffer());if(!txt)return note(T('Keine Entwicklungseinstellungen in dieser Datei gefunden.'))}else txt=await f.text();
- applySettings(txt,false)};
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)open(f)};
 
 // ---------- Block 6: CFA-RAW-DNG, nichtdestruktiv (Sensorwerte unverändert, unkomprimiert gespeichert) ----------
 // Prinzip: Es wird eine neue DNG-Datei geschrieben. IFD0 enthält Kamera-Tags, XMP und eine JPEG-Vorschau, das SubIFD die
 // decodierten Bayer-Werte als einen unkomprimierten 16-Bit-Streifen (Compression 1). Alle übrigen Tags werden byteweise
 // aus der Quelle übernommen (gleiche Byte-Reihenfolge). DNGPrivateData (50740, Kennung „rawdev“) hält die Einstellungen.
-Object.assign(EN,{'RAW':'RAW','DNG (RAW, nichtdestruktiv)':'DNG (RAW, non-destructive)','Unkomprimierte 16-Bit-Bayer-Daten + Einstellungen + Vorschau':'Uncompressed 16-bit Bayer data + settings + preview',
+Object.assign(EN,{'Einpassen':'Fit','RAW':'RAW','DNG (RAW, nichtdestruktiv)':'DNG (RAW, non-destructive)','Unkomprimierte 16-Bit-Bayer-Daten + Einstellungen + Vorschau':'Uncompressed 16-bit Bayer data + settings + preview',
  'Der RAW-DNG-Export braucht eine geöffnete DNG- oder NEF-Datei mit Bayer-RAW-Daten.':'The RAW DNG export needs an opened DNG or NEF file with Bayer RAW data.',
  'Die geöffnete Datei ist kein DNG/NEF (JPEG, PNG: bitte Linear-DNG verwenden).':'The opened file is not a DNG/NEF (JPEG, PNG: please use Linear DNG).',
  'In dieser Datei liegen keine Bayer-Rohdaten (Linear-/RGB-DNG).':'This file contains no Bayer raw data (linear/RGB DNG).',
@@ -1707,7 +1694,7 @@ function trDom(){
  let n;while(n=w.nextNode()){if(n.__d===undefined)n.__d=n.nodeValue;const k=n.__d.trim();if(k){const v=T(k);n.nodeValue=n.__d.replace(k,()=>v)}}
  document.querySelectorAll('[title],[placeholder]').forEach(e=>{for(const a of['title','placeholder']){if(!e.hasAttribute(a))continue;const q='__d_'+a;if(e[q]===undefined)e[q]=e.getAttribute(a);e.setAttribute(a,T(e[q]))}})}
 function applyLang(){
- document.documentElement.lang=LANG;document.title=T('RAW entwickeln');$('#lang').value=LANG;trDom();msg(lastMsg);
+ document.documentElement.lang=LANG;$('#zfit').textContent=T('Einpassen');document.title=T('RAW entwickeln');$('#lang').value=LANG;trDom();msg(lastMsg);
  if(R){setInfo();setSum();fillMeta()}else $('#mdb').textContent=T('Keine Datei geladen.')}
 $('#lang').onchange=e=>{LANG=e.target.value=='en'?'en':'de';try{localStorage.setItem('lang',LANG)}catch(x){}applyLang()};
 // ---------- Block 1: HSL und Tonwertkorrektur (Bedienung) ----------
