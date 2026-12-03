@@ -39,7 +39,7 @@ input[type=range]{width:100%}input[type=file]{display:none}
 <header><label class="btn">Öffnen …<input type="file" id="fi" accept=".dng,.nef,.tif,.tiff,.jpg,.jpeg,.png,image/jpeg,image/png"></label>
 <div class="dd"><button id="ex">Exportieren ▾</button><div id="exm" class="menu" hidden>
 <div class="mh">RAW</div>
-<button data-t="dngraw">DNG (RAW, nichtdestruktiv)<small>Original-Bayer-Daten + Einstellungen + Vorschau</small></button>
+<button data-t="dngraw">DNG (RAW, nichtdestruktiv)<small>Unkomprimierte 16-Bit-Bayer-Daten + Einstellungen + Vorschau</small></button>
 <div class="mh">8 Bit</div>
 <button data-t="jpg">JPEG<small>Qualität 100 %</small></button>
 <button data-t="png">PNG<small>verlustfrei</small></button>
@@ -610,9 +610,10 @@ async function load(buf,JP){
   for(let y=0;y+1<H;y+=8)for(let x=0;x+1<W;x+=8)for(let j=0;j<2;j++)for(let i=0;i<2;i++){hs[data[(y+j)*W+x+i]]++;hn++}
   const tg=hn*2e-4;let sm=0,b0=0;for(let v=0;v<65536;v++){sm+=hs[v];if(sm>=tg){b0=v;break}}
   if(b0>=nkWL*.02&&b0<=nkWL*.08){R_.bl=[b0,b0,b0,b0];R_.blEst=b0}}
- const wl=(M(50717)||[(cp==34713?nkWL:bps==16||cp==7||lt?65535:bps>8?(1<<bps)-1:255)])[0];R_.sc=1/Math.max(1,wl-R_.bl[0]);
+ const wl=(M(50717)||[(cp==34713?nkWL:bps==16||cp==7||lt?65535:bps>8?(1<<bps)-1:255)])[0];R_.sc=1/Math.max(1,wl-R_.bl[0]);R_.wl=wl;
  if(cfa){const d=M(33421)||[2,2];if(d[0]!=2||d[1]!=2)throw new Error('Nur 2×2-Farbfilter (Bayer) werden unterstützt.');R_.pat=M(33422)||[0,1,1,2];if(R_.pat.some(c=>c>2))throw new Error('Dieses Farbfilter-Muster wird nicht unterstützt.')}
- if(cfa&&!M(50717)){const st=5,g=[];for(let y=0;y<H;y+=st)for(let x=0;x<W;x+=st)if(R_.pat[((y&1)<<1)|(x&1)]==1)g.push(data[y*W+x]);
+ const dp7=M(50740),ru=dp7&&rdvUnpack(Uint8Array.from(dp7)),decWL=!!ru&&ru.origLen==0&&ru.origIfd0==1;
+ if(cfa&&(!M(50717)||decWL)){const st=5,g=[];for(let y=0;y<H;y+=st)for(let x=0;x<W;x+=st)if(R_.pat[((y&1)<<1)|(x&1)]==1)g.push(data[y*W+x]);
   let mx=0;for(const v of g)if(v>mx)mx=v;const tol=mx>>7;let n=0;for(const v of g)if(v>=mx-tol)n++;
   R_.sat=n>=Math.max(10,g.length*3e-4)?(mx-tol-R_.bl[0])*R_.sc:0}
  if(cfa&&!M(50829)&&!M(50717)){
@@ -1582,17 +1583,17 @@ $('#fl').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.valu
  applySettings(txt,false)};
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)open(f)};
 
-// ---------- Block 6: CFA-RAW-DNG, nichtdestruktiv (Original-Bayer-Daten bleiben Byte für Byte erhalten) ----------
-// Prinzip: Die geöffnete DNG-Datei wird unverändert übernommen. Angehängt werden nur: neue Vorschau (JPEG), ein neues IFD0
-// (Kopie der alten Tags, Verweise auf die alten Rohdaten bleiben gültig) und DNGPrivateData (Tag 50740, Kennung „rawdev“)
-// mit allen Entwicklungseinstellungen. Beim erneuten Speichern wird zuerst auf die Originallänge zurückgeschnitten.
-Object.assign(EN,{'RAW':'RAW','DNG (RAW, nichtdestruktiv)':'DNG (RAW, non-destructive)','Original-Bayer-Daten + Einstellungen + Vorschau':'Original Bayer data + settings + preview',
- 'Der RAW-DNG-Export braucht eine geöffnete DNG-Datei mit Bayer-RAW-Daten.':'The RAW DNG export needs an opened DNG file with Bayer RAW data.',
- 'Die geöffnete Datei ist kein DNG/TIFF (NEF, JPEG, PNG: bitte Linear-DNG verwenden).':'The opened file is not a DNG/TIFF (NEF, JPEG, PNG: please use Linear DNG).',
- 'In dieser DNG-Datei liegen keine Bayer-Rohdaten (Linear-/RGB-DNG).':'This DNG contains no Bayer raw data (linear/RGB DNG).',
+// ---------- Block 6: CFA-RAW-DNG, nichtdestruktiv (Sensorwerte unverändert, unkomprimiert gespeichert) ----------
+// Prinzip: Es wird eine neue DNG-Datei geschrieben. IFD0 enthält Kamera-Tags, XMP und eine JPEG-Vorschau, das SubIFD die
+// decodierten Bayer-Werte als einen unkomprimierten 16-Bit-Streifen (Compression 1). Alle übrigen Tags werden byteweise
+// aus der Quelle übernommen (gleiche Byte-Reihenfolge). DNGPrivateData (50740, Kennung „rawdev“) hält die Einstellungen.
+Object.assign(EN,{'RAW':'RAW','DNG (RAW, nichtdestruktiv)':'DNG (RAW, non-destructive)','Unkomprimierte 16-Bit-Bayer-Daten + Einstellungen + Vorschau':'Uncompressed 16-bit Bayer data + settings + preview',
+ 'Der RAW-DNG-Export braucht eine geöffnete DNG- oder NEF-Datei mit Bayer-RAW-Daten.':'The RAW DNG export needs an opened DNG or NEF file with Bayer RAW data.',
+ 'Die geöffnete Datei ist kein DNG/NEF (JPEG, PNG: bitte Linear-DNG verwenden).':'The opened file is not a DNG/NEF (JPEG, PNG: please use Linear DNG).',
+ 'In dieser Datei liegen keine Bayer-Rohdaten (Linear-/RGB-DNG).':'This file contains no Bayer raw data (linear/RGB DNG).',
  'Entwickle Vorschau …':'Developing preview …','Prüfe die gespeicherte Datei …':'Verifying the saved file …',
  'Prüfung fehlgeschlagen: RAW-Daten weichen ab. Nichts gespeichert.':'Verification failed: RAW data differ. Nothing saved.',
- 'Gespeichert (RAW-Daten unverändert).':'Saved (RAW data unchanged).'});
+ 'Gespeichert (Sensorwerte unverändert, unkomprimiert).':'Saved (sensor values unchanged, uncompressed).'});
 const RDV='rawdev\0',TSZ=[0,1,1,2,4,8,1,1,2,4,8,4,8];
 function tScan(buf){if(!buf||buf.byteLength<16)return null;const dv=new DataView(buf),m=dv.getUint16(0),le=m==0x4949;if(!le&&m!=0x4D4D||dv.getUint16(2,le)!=42)return null;return{dv,le,len:buf.byteLength,u16:o=>dv.getUint16(o,le),u32:o=>dv.getUint32(o,le)}}
 function tIfd(T,o){if(!o||o+6>T.len)throw new Error('Ungültige IFD-Position.');const n=T.u16(o);if(o+2+n*12+4>T.len)throw new Error('IFD abgeschnitten.');const es=[];
@@ -1604,42 +1605,90 @@ function rdvUnpack(u){if(u.length<20)return null;for(let i=0;i<7;i++)if(u[i]!=RD
  const d=new DataView(u.buffer,u.byteOffset,u.length),pl=d.getUint32(16,true);if(20+pl>u.length)return null;
  return{origLen:d.getUint32(8,true),origIfd0:d.getUint32(12,true),priv:u.slice(20,20+pl),settings:new TextDecoder().decode(u.subarray(20+pl))}}
 function rdvRead(buf){try{const T=tScan(buf);if(!T)return null;const I=tIfd(T,T.u32(4)),x=I.es.find(e=>e.tag==50740);if(!x)return null;return rdvUnpack(new Uint8Array(buf,x.vo,x.z))}catch(e){return null}}
+// Tags, die bei einer Quelle mit Rohdaten in IFD0 in das Roh-SubIFD wandern
+const RAWTAGS=new Set([33421,33422,37399,50710,50711,50713,50714,50715,50716,50717,50718,50719,50720,50733,50737,50738,50780,50829,50830,50935,51008,51009,51022,51125]);
+// Aufbau-Tags des alten Datenstroms (werden neu geschrieben oder gelten nicht mehr), LinearizationTable (schon angewendet), Prüfsummen
+const STRUCT=new Set([254,255,256,257,258,259,262,266,273,277,278,279,284,317,322,323,324,325,330,338,339,513,514,529,530,531,532,34665,34853,50712,50740,50933,50972,51111,65100,65101]);
+// IFD lesen; Werte bleiben als Bytes in der Byte-Reihenfolge der Quelle
+function dRead(T,u,o){if(!o||o+2>T.len)return[];const n=T.u16(o),r=[];
+ for(let i=0;i<n&&o+14+i*12<=T.len;i++){const e=o+2+i*12,ty=T.u16(e+2),cnt=T.u32(e+4),z=(ty==13?4:TSZ[ty]||0)*cnt;if(!z)continue;const vo=z>4?T.u32(e+8):e+8;if(vo+z>T.len)continue;r.push({tag:T.u16(e),ty,cnt,d:u.subarray(vo,vo+z)})}
+ return r}
+const dPtr=(T,e)=>e?new DataView(e.d.buffer,e.d.byteOffset,e.d.length).getUint32(0,T.le):0;
 async function buildRawDng(){
- if(!(R&&R.cfa&&R.orig&&R.orig.buf))throw new Error('Der RAW-DNG-Export braucht eine geöffnete DNG-Datei mit Bayer-RAW-Daten.');
- const src=R.orig.buf,T0=tScan(src);if(!T0)throw new Error('Die geöffnete Datei ist kein DNG/TIFF (NEF, JPEG, PNG: bitte Linear-DNG verwenden).');
- const pr=rdvRead(src);let base=new Uint8Array(src.slice(0)),o0=T0.u32(4);
- if(pr&&pr.origLen>=16&&pr.origLen<=base.length&&pr.origIfd0>=8&&pr.origIfd0<pr.origLen){base=base.slice(0,pr.origLen);o0=pr.origIfd0;new DataView(base.buffer).setUint32(4,o0,T0.le)}
- const T=tScan(base.buffer),le=T.le,I0=tIfd(T,o0),subs=(tVals(T,I0,330)||[]).map(o=>tIfd(T,o));
- const isCfa=I=>(tVals(T,I,262)||[0])[0]==32803,isPrev=I=>((tVals(T,I,254)||[0])[0]&1)==1,raw0=isCfa(I0);
- if(!raw0&&!subs.some(isCfa))throw new Error('In dieser DNG-Datei liegen keine Bayer-Rohdaten (Linear-/RGB-DNG).');
+ if(!(R&&R.cfa&&R.orig&&R.orig.buf))throw new Error('Der RAW-DNG-Export braucht eine geöffnete DNG- oder NEF-Datei mit Bayer-RAW-Daten.');
+ const src=R.orig.buf,T0=tScan(src);if(!T0)throw new Error('Die geöffnete Datei ist kein DNG/NEF (JPEG, PNG: bitte Linear-DNG verwenden).');
+ // Frühere „angehängte“ Exporte: auf das Original zurückschneiden
+ const pr=rdvRead(src);let u=new Uint8Array(src),o0=T0.u32(4);
+ if(pr&&pr.origLen>=16&&pr.origLen<=u.length&&pr.origIfd0>=8&&pr.origIfd0<pr.origLen){u=u.slice(0,pr.origLen);o0=pr.origIfd0}
+ const T={...T0,len:u.length},le=T.le,W=R.W,H=R.H;
+ const I0=dRead(T,u,o0),find=(l,t)=>l.find(e=>e.tag==t);
+ // Roh-IFD suchen (CFA, passende Maße) – in IFD0, SubIFDs oder Folge-IFDs
+ let raw=null,rawIs0=false;const seen=new Set();
+ const walk=o=>{while(o&&!seen.has(o)&&o+2<=T.len){seen.add(o);const l=dRead(T,u,o),num=t=>{const e=find(l,t);if(!e)return 0;const d=new DataView(e.d.buffer,e.d.byteOffset,e.d.length);return e.ty==3?d.getUint16(0,le):e.ty==1?d.getUint8(0):d.getUint32(0,le)};
+  if(!raw&&num(262)==32803&&num(256)==W&&num(257)==H){raw=l;rawIs0=o==o0}
+  const s=find(l,330);if(s){const d=new DataView(s.d.buffer,s.d.byteOffset,s.d.length);for(let i=0;i<s.cnt;i++)walk(d.getUint32(i*4,le))}
+  o=o+6+T.u16(o)*12<=T.len?T.u32(o+2+T.u16(o)*12):0}};
+ walk(o0);
+ if(!raw||R.data.length!=W*H)throw new Error('In dieser Datei liegen keine Bayer-Rohdaten (Linear-/RGB-DNG).');
  msg(T_('Entwickle Vorschau …'));await tick();
  const parts=await dev16(1,true),pv=await mkPrev(parts.thumb,false,R.ori||1);parts.length=0;
  if(!pv)throw new Error('Vorschau konnte nicht erzeugt werden.');
- const A=[];let pos=base.length;
- const put=u=>{if(pos&1){A.push(new Uint8Array(1));pos++}const o=pos;A.push(u);pos+=u.length;return o};
- const enc=(ty,v)=>{if(ty==1||ty==7)return Uint8Array.from(v);const b=new Uint8Array(TSZ[ty]*v.length),d=new DataView(b.buffer);v.forEach((x,i)=>ty==3?d.setUint16(i*2,x,le):d.setUint32(i*4,x,le));return b};
- const mk=(tag,ty,v)=>{const d=enc(ty,v),r=new Uint8Array(12),dv=new DataView(r.buffer);dv.setUint16(0,tag,le);dv.setUint16(2,ty,le);dv.setUint32(4,d.length/TSZ[ty],le);if(d.length>4)dv.setUint32(8,put(d),le);else r.set(d,8);return{tag,b:r}};
- const keep=e=>({tag:e.tag,b:base.slice(e.e,e.e+12)});
- const wIfd=(list,next)=>{list.sort((a,b)=>a.tag-b.tag);const b=new Uint8Array(2+list.length*12+4),dv=new DataView(b.buffer);dv.setUint16(0,list.length,le);list.forEach((x,i)=>b.set(x.b,2+i*12));dv.setUint32(2+list.length*12,next,le);return put(b)};
- const joff=put(pv.bytes),pvE=()=>[mk(254,4,[1]),mk(256,4,[pv.w]),mk(257,4,[pv.h]),mk(258,3,[8,8,8]),mk(259,3,[7]),mk(262,3,[6]),mk(273,4,[joff]),mk(277,3,[3]),mk(278,4,[pv.h]),mk(279,4,[pv.bytes.length]),mk(284,3,[1]),mk(530,3,pv.ss),mk(531,3,[1])];
- const keepSubs=subs.filter(I=>!isPrev(I)).map(I=>I.o),p0=I0.es.find(e=>e.tag==50740),priv=p0?base.slice(p0.vo,p0.vo+p0.z):new Uint8Array(0);
- let list;
- if(raw0){const po=wIfd(pvE(),0);list=I0.es.filter(e=>e.tag!=330&&e.tag!=50740).map(keep);list.push(mk(330,4,[...keepSubs,po]))}
- else{const drop=new Set([254,256,257,258,259,262,273,277,278,279,284,317,322,323,324,325,513,514,530,531,330,50740]);
-  list=I0.es.filter(e=>!drop.has(e.tag)).map(keep).concat(pvE());if(keepSubs.length)list.push(mk(330,4,keepSubs))}
- list.push(mk(50740,1,rdvPack(settingsText(true),base.length,o0,priv)));
- let nx=I0.next;if(nx){try{if(isPrev(tIfd(T,nx)))nx=0}catch(e){nx=0}}
- const n0=wIfd(list,nx);
+ const mk=(tag,ty,v)=>{const rt=ty==5||ty==10,z=TSZ[ty],b=new Uint8Array(z*v.length),d=new DataView(b.buffer);
+  v.forEach((x,i)=>{if(ty==1||ty==2||ty==7)b[i]=x;else if(ty==3)d.setUint16(i*2,x,le);else if(ty==4)d.setUint32(i*4,x,le);});
+  if(rt){const c=new Uint8Array(4*v.length),q=new DataView(c.buffer);v.forEach((x,i)=>q.setInt32(i*4,x,le));return{tag,ty,cnt:v.length/2,d:c}}
+  return{tag,ty,cnt:v.length,d:b}};
+ // Sensordaten: decodiertes Uint16Array, unkomprimiert
+ const strip=new Uint8Array(W*H*2),sd=new DataView(strip.buffer);for(let i=0;i<R.data.length;i++)sd.setUint16(i*2,R.data[i],le);
+ const rawE=raw.filter(e=>!STRUCT.has(e.tag)&&(!rawIs0||RAWTAGS.has(e.tag)));
+ const ifd0=I0.filter(e=>!STRUCT.has(e.tag)&&!(rawIs0&&RAWTAGS.has(e.tag)));
+ const has=t=>!!(find(rawE,t)||find(ifd0,t)),add=(l,t,ty,v)=>{if(!has(t))l.push(mk(t,ty,v))};
+ add(rawE,33421,3,[2,2]);add(rawE,33422,1,R.pat);
+ // Schwarz-/Weißpegel: vorhandene DNG-Werte gelten für die decodierten (linearisierten) Werte, fehlende werden ergänzt
+ const addedWL=!has(50717)||!!(pr&&pr.origLen==0&&pr.origIfd0==1);
+ add(rawE,50717,4,[R.wl]);
+ if(!has(50714)){const b=R.bl.map(v=>Math.round(v)),eq=b.every(v=>v==b[0]);if(!eq)add(rawE,50713,3,[2,2]);rawE.push(mk(50714,4,eq?[b[0]]:b))}
+ // Quelle ohne DNG-Tags (NEF): Pflichtangaben ergänzen
+ if(!has(50706)){
+  const B=R.base;if(!has(50829)&&!has(50719)&&(B.l||B.t||B.aw!=W||B.ah!=H))rawE.push(mk(50829,4,[B.t,B.l,B.t+B.ah,B.l+B.aw]));
+  add(ifd0,50706,1,[1,4,0,0]);add(ifd0,50707,1,[1,1,0,0]);
+  const model=((/NIKON/i.test(R.cam)?'Nikon ':'')+(R.md||R.cam||'Unknown').replace(/^NIKON\s*/i,'')).trim();
+  add(ifd0,50708,2,asc(model));
+  if(!has(50721)&&!has(50722)){add(ifd0,50721,10,(NKM[R.prof]||NKM.D700).flatMap(v=>[v,10000]));add(ifd0,50778,3,[21])}
+  if(!has(50728)&&!has(50729))add(ifd0,50728,5,rat([R.wb[1]/R.wb[0],1,R.wb[1]/R.wb[2]]));
+ }
+ if(!has(274))ifd0.push(mk(274,3,[R.ori||1]));
+ // Schreiben
+ const A=[];let pos=8;
+ const put=b=>{if(pos&1){A.push(new Uint8Array(1));pos++}const o=pos;A.push(b);pos+=b.length;return o};
+ // IFD-Tabelle steht vor ihren Werten; set() trägt Verweise nach, deren Ziel erst später geschrieben wird
+ const wIfd=list=>{list.sort((a,b)=>a.tag-b.tag);const b=new Uint8Array(2+list.length*12+4),dv=new DataView(b.buffer),o=put(b);dv.setUint16(0,list.length,le);
+  list.forEach((e,i)=>{const p=2+i*12;dv.setUint16(p,e.tag,le);dv.setUint16(p+2,e.ty,le);dv.setUint32(p+4,e.cnt,le);if(e.d.length>4)dv.setUint32(p+8,put(e.d),le);else b.set(e.d,p+8)});
+  return{o,set:(tag,v)=>dv.setUint32(10+list.findIndex(e=>e.tag==tag)*12,v,le)}};
+ // Exif/GPS/Interop samt Werten umkopieren
+ const copyIfd=(o,depth)=>{const l=dRead(T,u,o).filter(e=>e.tag!=40965);const x=find(dRead(T,u,o),40965);if(x&&depth<2){const n=copyIfd(dPtr(T,x),depth+1);if(n)l.push(mk(40965,4,[n]))}return l.length?wIfd(l).o:0};
+ // IFD0 zuerst (Offset 8): ChromeOS (piex) erkennt DNG nur an Tags in den ersten 1024 Bytes
+ const exO=dPtr(T,find(I0,34665)),gpsO=dPtr(T,find(I0,34853)),hasEx=dRead(T,u,exO).length>0,hasGps=dRead(T,u,gpsO).length>0;
+ const p0=find(I0,50740),priv=pr?pr.priv:p0?p0.d:new Uint8Array(0);
+ ifd0.push(mk(254,4,[1]),mk(256,4,[pv.w]),mk(257,4,[pv.h]),mk(258,3,[8,8,8]),mk(259,3,[7]),mk(262,3,[6]),mk(273,4,[0]),mk(277,3,[3]),mk(278,4,[pv.h]),mk(279,4,[pv.bytes.length]),mk(284,3,[1]),mk(530,3,pv.ss),mk(531,3,[1]),mk(330,4,[0]));
+ if(hasEx)ifd0.push(mk(34665,4,[0]));if(hasGps)ifd0.push(mk(34853,4,[0]));
+ // origLen 0 = eigenständige Datei; origIfd0 1 = WhiteLevel stammt aus dem Decoder (Sättigung beim Öffnen weiter erkennen)
+ ifd0.push(mk(50740,1,rdvPack(settingsText(true),0,addedWL?1:0,priv)));
+ const d0=wIfd(ifd0);
+ if(hasEx)d0.set(34665,copyIfd(exO,0));if(hasGps)d0.set(34853,copyIfd(gpsO,1));
+ rawE.push(mk(254,4,[0]),mk(256,4,[W]),mk(257,4,[H]),mk(258,3,[16]),mk(259,3,[1]),mk(262,3,[32803]),mk(273,4,[0]),mk(277,3,[1]),mk(278,4,[H]),mk(279,4,[strip.length]),mk(284,3,[1]));
+ const dr=wIfd(rawE);d0.set(330,dr.o);
+ d0.set(273,put(pv.bytes));dr.set(273,put(strip));
+ const n0=d0.o;
  if(pos>4294000000)throw new Error('Datei zu groß.');
- const out=new Uint8Array(pos);out.set(base,0);let q=base.length;for(const a of A){out.set(a,q);q+=a.length}
- new DataView(out.buffer).setUint32(4,n0,le);
- // ---- Prüfung vor dem Speichern: Originalbytes unverändert, Datei lesbar, dekodierte Sensordaten identisch ----
+ const out=new Uint8Array(pos);out.set(le?[73,73]:[77,77]);const hd=new DataView(out.buffer);hd.setUint16(2,42,le);hd.setUint32(4,n0,le);
+ let q=8;for(const a of A){out.set(a,q);q+=a.length}
+ // ---- Prüfung vor dem Speichern: Datei lesbar, Sensordaten und Pegel identisch ----
  msg(T_('Prüfe die gespeicherte Datei …'));await tick();
- for(let i=8;i<base.length;i++)if(out[i]!==base[i])throw new Error('Prüfung fehlgeschlagen: RAW-Daten weichen ab. Nichts gespeichert.');
- const T2=tScan(out.buffer);tIfd(T2,T2.u32(4));const rd=rdvRead(out.buffer);if(!rd||rd.origLen!=base.length||rd.origIfd0!=o0)throw new Error('Prüfung fehlgeschlagen: RAW-Daten weichen ab. Nichts gespeichert.');
+ const fail=()=>{throw new Error('Prüfung fehlgeschlagen: RAW-Daten weichen ab. Nichts gespeichert.')};
+ if(!rdvRead(out.buffer)||n0!=8)fail();
  const L=await load(out.buffer.slice(0));
- if(!L.cfa||L.W!=R.W||L.H!=R.H||L.data.length!=R.data.length)throw new Error('Prüfung fehlgeschlagen: RAW-Daten weichen ab. Nichts gespeichert.');
- for(let i=0;i<R.data.length;i++)if(L.data[i]!==R.data[i])throw new Error('Prüfung fehlgeschlagen: RAW-Daten weichen ab. Nichts gespeichert.');
+ if(!L.cfa||L.W!=W||L.H!=H||L.data.length!=R.data.length||L.wl!=R.wl||L.bl.some((v,i)=>Math.abs(v-R.bl[i])>.5)||L.pat.join()!=R.pat.join())fail();
+ for(let i=0;i<R.data.length;i++)if(L.data[i]!==R.data[i])fail();
  return out;
 }
 const T_=s=>typeof T=='function'?T(s):s;
@@ -1649,8 +1698,8 @@ async function saveAtomic(bytes,fname){
   if(h){const w=await h.createWritable();try{await w.write(bytes);await w.close();return'picker'}catch(e){try{await w.abort()}catch(x){}throw e}}}
  save(new Blob([bytes],{type:'image/x-adobe-dng'}),fname);return'download'}
 async function expRaw(){if(FR.edit)frEdit(false);
- try{const out=await buildRawDng(),fn=/\.dng$/i.test(R.orig.name||'')?R.orig.name:name+'.dng',r=await saveAtomic(out,fn);
-  msg('');if(r!='abort')note(T('Gespeichert (RAW-Daten unverändert).'))}
+ try{const out=await buildRawDng(),own=(rdvRead(R.orig.buf)||{}).origLen===0,fn=own&&/\.dng$/i.test(R.orig.name||'')?R.orig.name:name+'_unkomprimiert.dng',r=await saveAtomic(out,fn);
+  msg('');if(r!='abort')note(T('Gespeichert (Sensorwerte unverändert, unkomprimiert).'))}
  catch(e){msg(T('Fehler beim Export: ')+T(String(e.message||e)));setTimeout(()=>msg(''),8000)}}
 // ---------- Sprache anwenden ----------
 function trDom(){
