@@ -20,7 +20,7 @@ input[type=range]{width:100%}input[type=file]{display:none}
 #zv{max-width:none;max-height:none;cursor:grab;touch-action:none}
 #ba{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ba.on,#cb.on{background:#3b5f99;border-color:#6a8ec8}
 .menu button{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:14px;text-align:left;background:none;border:0;padding:7px 10px}
-.menu button:hover{background:#3d3d3d}.menu small{color:var(--mu);font-size:11px}
+.menu button:hover{background:#3d3d3d}.menu button:disabled{opacity:.4;cursor:not-allowed}.menu button:disabled:hover{background:none}.menu small{color:var(--mu);font-size:11px}
 .mh{color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px 2px}
 #info{color:var(--mu);font-size:12px;margin-bottom:12px;white-space:pre-line}
 #hg{display:none;max-height:none;width:100%;height:90px;margin-bottom:10px;background:#111;border-radius:4px}
@@ -63,6 +63,7 @@ const $=s=>document.querySelector(s),tick=()=>new Promise(r=>setTimeout(r));
 let LANG='de';try{LANG=localStorage.getItem('lang')||''}catch(e){}
 if(LANG!='de'&&LANG!='en')LANG=((navigator.language||'').toLowerCase().indexOf('de')==0)?'de':'en';
 const EN={
+'Nur mit echten RAW-Daten (Bayer) möglich':'Only possible with real RAW (Bayer) data',
 'RAW entwickeln':'Develop RAW','Öffnen …':'Open …','Zurücksetzen':'Reset','Exportieren ▾':'Export ▾','Qualität 100 %':'Quality 100 %','verlustfrei':'lossless',
 'unkomprimiert, mit Vorschau':'uncompressed, with preview','Linear-DNG, mit Vorschau':'Linear DNG, with preview','DNG mit Original':'DNG with original','+ Original, wiederherstellbar':'+ original, restorable','verlustfrei, komprimiert':'lossless, compressed',
 'Einstellungen speichern':'Save settings','Einstellungen laden':'Load settings',
@@ -1340,7 +1341,8 @@ function setSum(){const m=R.sum||{},de=LANG=='de',D=m.datum,
  rows=[['Datei',R.fname],['Aufnahme',dat],['ISO',m.iso],['Zeit / Blende',[m.zeit,m.blende].filter(Boolean).join(' · ')],['Brennweite',bw],['Blitz',bl],['Messung',me],['Fokusfeld',foc]],
  esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
  $('#sum').innerHTML=rows.map(([k,v])=>`<b>${T(k)}</b><span>${v?esc(v):'–'}</span>`).join('')}
-function setInfo(){$('#info').textContent=`${R.cam||T('Kamera unbekannt')}\n${R.aw} × ${R.ah} px · ${R.bps} Bit · ${R.cfa?T('Rohdaten (Bayer)'):'RGB'}`+(R.prof?`\n${T('Farbprofil')}: ${T(R.prof)}`:'')+(R.crop?`\n${T('Rand abgeschnitten (L/R/O/U)')}: ${R.crop.join(' / ')} px`:'')+(R.sessCrop?'\n'+T('Zuschnitt aus dieser Sitzung übernommen'):'')+(R.autoWB?'\n'+T('Weißabgleich: geschätzt (Pipette nutzen)'):'')+(R.blEst?'\n'+T('Schwarzwert: geschätzt')+' ('+R.blEst+')':'')+(R.gm?'\n'+T('Objektivabschattung (GainMap) korrigiert'):'')+(R.restored?'\n'+T('Original und Einstellungen aus dem DNG wiederhergestellt'):R.devSet?'\n'+T('Enthält gespeicherte Entwicklungseinstellungen'):'')}
+function expState(){const b=document.querySelector('#exm [data-t="dngraw"]');if(!b)return;const off=!!(R&&!R.cfa);b.disabled=off;b.title=off?T('Nur mit echten RAW-Daten (Bayer) möglich'):''}
+function setInfo(){expState();$('#info').textContent=`${R.cam||T('Kamera unbekannt')}\n${R.aw} × ${R.ah} px · ${R.bps} Bit · ${R.cfa?T('Rohdaten (Bayer)'):'RGB'}`+(R.prof?`\n${T('Farbprofil')}: ${T(R.prof)}`:'')+(R.crop?`\n${T('Rand abgeschnitten (L/R/O/U)')}: ${R.crop.join(' / ')} px`:'')+(R.sessCrop?'\n'+T('Zuschnitt aus dieser Sitzung übernommen'):'')+(R.autoWB?'\n'+T('Weißabgleich: geschätzt (Pipette nutzen)'):'')+(R.blEst?'\n'+T('Schwarzwert: geschätzt')+' ('+R.blEst+')':'')+(R.gm?'\n'+T('Objektivabschattung (GainMap) korrigiert'):'')+(R.restored?'\n'+T('Original und Einstellungen aus dem DNG wiederhergestellt'):R.devSet?'\n'+T('Enthält gespeicherte Entwicklungseinstellungen'):'')}
 async function open(f){
  msg(T('Lade ')+f.name+' …');await tick();
  try{let buf=await f.arrayBuffer(),fname=f.name,fsize=f.size,dev=null;
@@ -1351,7 +1353,7 @@ async function open(f){
   if(dev){R.restored=true;R.sessCrop=false;applySettings(dev,true)}
   buildPv();setInfo();setSum();fillMeta();
   msg('');draw();lvSync()}
- catch(e){R=null;pv=null;msg(T('Fehler: ')+T(String(e.message||e)))}
+ catch(e){R=null;pv=null;expState();msg(T('Fehler: ')+T(String(e.message||e)))}
 }
 async function exp(type){if(FR.edit)frEdit(false);
  if(!R)return;if(type=='dngraw')return expRaw();if(['tif','dng','dngo','png16','tif8','dng8','dng8o','tifz','tifz8','pdf','pdf8'].includes(type))return exp16(type);const f=mkDev(),{g:G2,get:gp}=mkGet(R.aw,R.ah,pxH),c=document.createElement('canvas');c.width=G2.OW;c.height=G2.OH;
@@ -1545,7 +1547,7 @@ $('#fi').onchange=e=>e.target.files[0]&&open(e.target.files[0]);
 $('#rs').onclick=()=>{for(const[k,,,,,d]of S)$('#s_'+k).value=d;readP();CP=CP.map(()=>[[0,0],[1,1]]);pts=CP[cc];curveChanged();rotDefault();resetX()};
 const mn=$('#exm'),closeM=()=>{mn.hidden=true};
 $('#ex').onclick=e=>{e.stopPropagation();if(!mn.hidden)return closeM();mn.hidden=false;mn.style.left='0px';const o=mn.getBoundingClientRect().right-(innerWidth-8);if(o>0)mn.style.left=-o+'px'};
-mn.onclick=e=>{const b=e.target.closest('button');if(!b)return;closeM();if(!R)return note('Bitte zuerst eine Datei öffnen.');exp(b.dataset.t)};
+mn.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;closeM();if(!R)return note('Bitte zuerst eine Datei öffnen.');exp(b.dataset.t)};
 document.addEventListener('click',e=>{if(!mn.contains(e.target))closeM()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeM();setPick(false)}});
 const settingsText=full=>'[Entwicklung]\n'+S.map(([k])=>k+'='+P[k]).join('\n')+'\nkurve='+cstr(CP[0])+'\nkurve_r='+cstr(CP[1])+'\nkurve_g='+cstr(CP[2])+'\nkurve_b='+cstr(CP[3])+'\nhsl='+HSLV.join(',')+'\nlv='+LVV.map(q=>q.join(',')).join(';')+'\nlbl='+(+P.lbl||0)+'\nxf='+xfStr()+'\nhs='+hsStr()+'\nliq='+lqStr()+'\npn='+pnStr()+'\nfr='+frStr()+'\ndb='+JSON.stringify(DBO.map(o=>[o.x,o.y,o.r,o.k,o.mode,o.range,o.grp].map(v=>+(+v).toFixed(5))))+'\ngf='+JSON.stringify(GFS.map(g=>[g.on,g.mode,g.x0,g.y0,g.x1,g.y1,g.r,g.g,g.b,g.amt].map(v=>+(+v).toFixed(5))))+'\n'+(full?'rot_q='+ROT.q+'\nrot_a='+ROT.a+'\n'+['l','r','t','b'].map(k=>'crop_'+k+'='+$('#z_'+k).value).join('\n')+'\n':'');
