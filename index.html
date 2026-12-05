@@ -9,7 +9,7 @@ button:hover,.btn:hover{background:#3d3d3d}
 main{flex:1;display:flex;min-height:0}
 #st{flex:1 1 0;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;min-width:0;padding:12px;position:relative}
 canvas{max-width:100%;max-height:100%;box-shadow:0 0 0 1px #333;display:none}
-#msg{position:absolute;color:var(--mu);text-align:center;padding:20px;background:#000a;border-radius:8px}
+#msg{position:absolute;pointer-events:none;color:var(--mu);text-align:center;padding:20px;background:#000a;border-radius:8px}
 aside{width:300px;overflow:auto;padding:12px;background:var(--bg2)}
 label.r{display:block;margin-bottom:12px;user-select:none;-webkit-user-select:none}label.r span{display:flex;justify-content:space-between}
 label.r b{min-width:3ch;text-align:right;padding:0 4px;border-bottom:1px dotted #666;outline:none;cursor:text;user-select:text;-webkit-user-select:text}label.r b:focus{background:#333;border-bottom-color:#6a8ec8}
@@ -17,10 +17,10 @@ input[type=range]{width:100%}input[type=file]{display:none}
 .dd{position:relative}
 .menu{position:absolute;top:100%;left:0;margin-top:4px;z-index:20;min-width:270px;background:var(--bg2);border:1px solid #444;border-radius:8px;padding:6px;box-shadow:0 6px 20px #000a}
 .menu[hidden]{display:none}
-#zv{max-width:none;max-height:none;cursor:grab;touch-action:none}
+#zv{max-width:none;max-height:none;cursor:grab;touch-action:none}#zb.on{background:#3b5f99;border-color:#6a8ec8}
 #ba{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ba.on,#cb.on{background:#3b5f99;border-color:#6a8ec8}
 .menu button{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:14px;text-align:left;background:none;border:0;padding:7px 10px}
-.menu button:hover{background:#3d3d3d}.menu button:disabled{opacity:.4;cursor:not-allowed}.menu button:disabled:hover{background:none}.menu small{color:var(--mu);font-size:11px}
+.menu button:hover{background:#3d3d3d}.menu small{color:var(--mu);font-size:11px}
 .mh{color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px 2px}
 #info{color:var(--mu);font-size:12px;margin-bottom:12px;white-space:pre-line}
 #hg{display:none;max-height:none;width:100%;height:90px;margin-bottom:10px;background:#111;border-radius:4px}
@@ -36,26 +36,30 @@ input[type=range]{width:100%}input[type=file]{display:none}
 .lvn{display:flex;justify-content:space-between;gap:6px;margin-bottom:10px}.lvn input{width:30%;min-width:0;background:#333;color:var(--fg);border:1px solid #444;border-radius:6px;padding:4px 6px;font:inherit;text-align:center}
 .crow select{min-width:0;flex:1}.lvh{color:var(--mu);font-size:11px;margin:2px 0 4px}label.r.hid{display:none}
 </style></head><body>
-<header><label class="btn">Öffnen …<input type="file" id="fi" accept=".dng,.nef,.tif,.tiff,.jpg,.jpeg,.png,image/jpeg,image/png"></label>
+<header><label class="btn">Öffnen …<input type="file" id="fi" accept=".dng,.nef,.cr2,.arw,.tif,.tiff,.jpg,.jpeg,.png,image/jpeg,image/png"></label>
 <div class="dd"><button id="ex">Exportieren ▾</button><div id="exm" class="menu" hidden>
 <div class="mh">RAW</div>
-<button data-t="dngraw">DNG (RAW, nichtdestruktiv)<small>Unkomprimierte 16-Bit-Bayer-Daten + Einstellungen + Vorschau</small></button>
+<button data-t="dngraw">RAW-DNG (CFA/Bayer)<small>Sensorwerte + Einstellungen + Vorschau</small></button>
 <div class="mh">8 Bit</div>
 <button data-t="jpg">JPEG<small>Qualität 100 %</small></button>
 <button data-t="png">PNG<small>verlustfrei</small></button>
+<button data-t="pdf8">PDF<small>verlustfrei (Flate)</small></button>
 <button data-t="tifz8">TIFF<small>Deflate-komprimiert</small></button>
-<button data-t="dng8">DNG<small>Linear-DNG, mit Vorschau</small></button>
+<button data-t="tif8">TIFF<small>unkomprimiert, mit Vorschau</small></button>
+<button data-t="dng8">DNG Linear<small>entwickelt, mit Vorschau</small></button>
 <div class="mh">16 Bit</div>
 <button data-t="png16">PNG<small>verlustfrei, komprimiert</small></button>
+<button data-t="pdf">PDF<small>16 Bit, verlustfrei (Flate)</small></button>
 <button data-t="tifz">TIFF<small>Deflate-komprimiert</small></button>
-<button data-t="dng">DNG<small>Linear-DNG, mit Vorschau</small></button>
+<button data-t="tif">TIFF<small>unkomprimiert, mit Vorschau</small></button>
+<button data-t="dng">DNG Linear<small>entwickelt, mit Vorschau</small></button>
 </div></div>
 <button id="ba" title="Gedrückt halten: Original anzeigen">Vorher/Nachher</button>
-<select id="zs" title="Zoomstufe (Strg + Mausrad)"><option value="fit" id="zfit" selected>Einpassen</option><option value="25">25 %</option><option value="50">50 %</option><option value="75">75 %</option><option value="100">100 %</option><option value="150">150 %</option><option value="200">200 %</option></select>
+<button id="zb" title="Zoom auf 100 % (Schärfe beurteilen) · Doppelklick auf das Bild zoomt an die Stelle · Ziehen verschiebt">Zoom 100 %</button><select id="zs" title="Zoomstufe (Strg + Mausrad)"><option value="25">25 %</option><option value="50">50 %</option><option value="75">75 %</option><option value="100" selected>100 %</option><option value="150">150 %</option><option value="200">200 %</option></select>
 <button id="cb" title="Clipping-Warnung (Taste J): überbelichtete Stellen rot, abgesoffene Schatten blau">Clipping</button>
 <button id="au" title="Automatik: Belichtung, Weißabgleich und Kontrast">Auto</button><button id="rs">Zurücksetzen</button>
 <select id="lang" aria-label="Sprache / Language" style="margin-left:auto"><option value="de">Deutsch</option><option value="en">English</option></select></header>
-<main><div id="st"><canvas id="cv"></canvas><canvas id="zv"></canvas><div id="msg">DNG-, NEF-, TIFF-, JPEG- oder PNG-Datei hierher ziehen oder über „Öffnen“ wählen</div></div>
+<main><div id="st"><canvas id="cv"></canvas><canvas id="zv"></canvas><div id="msg">DNG-, NEF-, CR2-, ARW-, TIFF-, JPEG- oder PNG-Datei hierher ziehen oder über „Öffnen“ wählen</div></div>
 <aside><canvas id="hg" width="256" height="90"></canvas><div id="sum"></div><div id="info"></div></aside></main>
 <script>
 const $=s=>document.querySelector(s),tick=()=>new Promise(r=>setTimeout(r));
@@ -63,11 +67,10 @@ const $=s=>document.querySelector(s),tick=()=>new Promise(r=>setTimeout(r));
 let LANG='de';try{LANG=localStorage.getItem('lang')||''}catch(e){}
 if(LANG!='de'&&LANG!='en')LANG=((navigator.language||'').toLowerCase().indexOf('de')==0)?'de':'en';
 const EN={
-'Nur mit echten RAW-Daten (Bayer) möglich':'Only possible with real RAW (Bayer) data',
 'RAW entwickeln':'Develop RAW','Öffnen …':'Open …','Zurücksetzen':'Reset','Exportieren ▾':'Export ▾','Qualität 100 %':'Quality 100 %','verlustfrei':'lossless',
-'unkomprimiert, mit Vorschau':'uncompressed, with preview','Linear-DNG, mit Vorschau':'Linear DNG, with preview','DNG mit Original':'DNG with original','+ Original, wiederherstellbar':'+ original, restorable','verlustfrei, komprimiert':'lossless, compressed',
+'unkomprimiert, mit Vorschau':'uncompressed, with preview','entwickelt, mit Vorschau':'developed, with preview','DNG Linear':'DNG Linear','DNG Linear + Original':'DNG Linear + original','entwickelt, Original eingebettet':'developed, original embedded','RAW-DNG (CFA/Bayer)':'RAW DNG (CFA/Bayer)','Sensorwerte + Einstellungen + Vorschau':'Sensor values + settings + preview','Gespeichert (RAW-Daten unverändert). Hinweis: Kameramodell unbekannt, Standard-Farbmatrix verwendet.':'Saved (raw data unchanged). Note: camera model unknown, default colour matrix used.','Schreibe Datei …':'Writing file …','DNG mit Original':'DNG with original','+ Original, wiederherstellbar':'+ original, restorable','verlustfrei, komprimiert':'lossless, compressed',
 'Einstellungen speichern':'Save settings','Einstellungen laden':'Load settings',
-'DNG-, NEF-, TIFF-, JPEG- oder PNG-Datei hierher ziehen oder über „Öffnen“ wählen':'Drop a DNG, NEF, TIFF, JPEG or PNG file here or choose “Open”',
+'DNG-, NEF-, CR2-, ARW-, TIFF-, JPEG- oder PNG-Datei hierher ziehen oder über „Öffnen“ wählen':'Drop a DNG, NEF, CR2, ARW, TIFF, JPEG or PNG file here or choose “Open”',
 'Belichtung (EV)':'Exposure (EV)','Temperatur':'Temperature','Tönung':'Tint','Kontrast':'Contrast','Lichter':'Highlights','Schatten':'Shadows','Lichter retten':'Recover highlights','Schatten retten':'Recover shadows','Schwarz':'Blacks','Weiß':'Whites','Klarheit':'Clarity','Dynamik':'Vibrance','Dunst entfernen':'Dehaze','Vorher/Nachher':'Before/After','Gedrückt halten: Original anzeigen':'Hold to show original','Zoom auf 100 % (Schärfe beurteilen) · Doppelklick auf das Bild zoomt an die Stelle · Ziehen verschiebt':'Zoom to 100 % (judge sharpness) · double-click the image to zoom there · drag to pan','Schärfen':'Sharpening','Rauschreduzierung':'Noise reduction','Automatik: Belichtung, Weißabgleich und Kontrast':'Auto: exposure, white balance and contrast','Clipping':'Clipping','Clipping-Warnung (Taste J): überbelichtete Stellen rot, abgesoffene Schatten blau':'Clipping warning (key J): blown highlights red, crushed shadows blue','Farbrauschen':'Color noise','Wende Rauschreduzierung/Schärfe/Klarheit an …':'Applying noise reduction/sharpening/clarity …','Sättigung':'Saturation',
 'Weißabgleich':'White balance','Pipette':'Eyedropper','Auf eine neutrale graue Stelle klicken':'Click on a neutral gray spot',
 'Diese Stelle ist zu dunkel für den Weißabgleich.':'This spot is too dark for white balance.','Diese Stelle ist überbelichtet – bitte eine andere wählen.':'This spot is overexposed – please pick another one.',
@@ -82,7 +85,7 @@ const EN={
 'Farbprofil':'Color profile','Rand abgeschnitten L / R / O / U':'Edge cropped L / R / T / B',' Karte(n) angewendet':' map(s) applied','Objektivabschattung (GainMap)':'Lens shading (GainMap)',
 'Kamera unbekannt':'Camera unknown','Rohdaten (Bayer)':'Raw data (Bayer)','Allgemeines Standardprofil':'Generic default profile','Rand abgeschnitten (L/R/O/U)':'Edge cropped (L/R/T/B)',
 'Zuschnitt aus dieser Sitzung übernommen':'Crop taken over from this session','Weißabgleich: geschätzt (Pipette nutzen)':'White balance: estimated (use the eyedropper)','Schwarzwert: geschätzt':'Black level: estimated',
-'Objektivabschattung (GainMap) korrigiert':'Lens shading (GainMap) corrected','Enthält gespeicherte Entwicklungseinstellungen':'Contains saved development settings','Original und Einstellungen aus dem DNG wiederhergestellt':'Original and settings restored from the DNG','Keine Entwicklungseinstellungen in dieser Datei gefunden.':'No development settings found in this file.',
+'Objektivabschattung (GainMap) korrigiert':'Lens shading (GainMap) corrected','Enthält gespeicherte Entwicklungseinstellungen (über „Einstellungen laden“ übernehmbar)':'Contains saved development settings (can be applied via “Load settings”)','Original und Einstellungen aus dem DNG wiederhergestellt':'Original and settings restored from the DNG','Keine Entwicklungseinstellungen in dieser Datei gefunden.':'No development settings found in this file.',
 'Aufnahme':'Captured','Zeit / Blende':'Shutter / Aperture','Brennweite':'Focal length','Blitz':'Flash','Messung':'Metering','Fokusfeld':'Focus point','KB':'35 mm eq.',
 'an (ausgelöst)':'on (fired)','aus':'off','unbekannt':'unknown','Durchschnitt':'Average','Mittenbetont':'Center-weighted','Mehrfeld-Spot':'Multi-spot','Teilmessung':'Partial','andere':'other','Nr. ':'No. ',
 'Feld ':'Point ','Modus ':'Mode ','Einzelfeld':'Single point','Dynamisch':'Dynamic','Dynamisch (nächstes Objekt)':'Dynamic (closest subject)','Gruppe dynamisch':'Group dynamic','Einzelfeld (weit)':'Single point (wide)','Dynamisch (weit)':'Dynamic (wide)',
@@ -94,8 +97,6 @@ const EN={
 'Dieses NEF-Format (z. B. „High Efficiency“) wird nicht unterstützt.':'This NEF format (e.g. “High Efficiency”) is not supported.','JPEG konnte nicht dekodiert werden.':'The JPEG could not be decoded.',
 'Canon CR3 (CRX-Kompression) wird nicht unterstützt. Bitte vorher in DNG umwandeln, z. B. mit dem kostenlosen Adobe DNG Converter.':'Canon CR3 (CRX compression) is not supported. Please convert it to DNG first, e.g. with the free Adobe DNG Converter.',
 'Keine TIFF/DNG-Datei (BigTIFF und andere RAW-Formate werden nicht unterstützt).':'Not a TIFF/DNG file (BigTIFF and other RAW formats are not supported).',
-'Canon CR2 wird nicht mehr unterstützt. Bitte DNG, NEF oder TIFF verwenden.':'Canon CR2 is no longer supported. Please use DNG, NEF or TIFF.',
-'Sony ARW wird nicht mehr unterstützt. Bitte DNG, NEF oder TIFF verwenden.':'Sony ARW is no longer supported. Please use DNG, NEF or TIFF.',
 'Kein unterstütztes Bild gefunden (LZW/PackBits-TIFF, verlustbehaftetes DNG und NEF „High Efficiency“ werden nicht unterstützt).':'No supported image found (LZW/PackBits TIFF, lossy DNG and NEF “High Efficiency” are not supported).',
 'Nur 8 und 16 Bit (unkomprimiert/Deflate) bzw. Lossless-JPEG werden unterstützt.':'Only 8 and 16 bit (uncompressed/Deflate) or lossless JPEG are supported.',
 'Nikon-MakerNote nicht lesbar (nur NEF mit Nikon-Typ-3-MakerNote werden unterstützt).':'Nikon MakerNote not readable (only NEF files with a Nikon type 3 MakerNote are supported).',
@@ -344,6 +345,46 @@ function ljpeg(a){
 }
 // 4 Komponenten (z. B. DNG): jede Gruppe aus 4 Werten ist ein 2×2-Block (links oben, rechts oben, links unten, rechts unten)
 function quad4(d,X,Y){const w=X*2,o=new Uint16Array(w*Y*2);for(let y=0;y<Y;y++)for(let x=0;x<X;x++){const q=(y*X+x)*4,r=2*y*w+2*x;o[r]=d[q];o[r+1]=d[q+1];o[r+w]=d[q+2];o[r+w+1]=d[q+3]}return o}
+// ---------- Sony ARW / Canon CR2 (Hilfsfunktionen) ----------
+const CNM={"5DMARKIII":[6722,-635,-963,-4287,12460,2028,-908,2162,5668],"5DMARKII":[4716,603,-830,-7798,15474,2480,-1496,1937,6651],"20D":[6599,-537,-891,-8071,15783,2424,-1983,2234,7462],"30D":[6257,-303,-1000,-7880,15621,2396,-1714,1904,7046],"350D":[6018,-617,-965,-8645,15881,2975,-1530,1719,7642],"REBELXT":[6018,-617,-965,-8645,15881,2975,-1530,1719,7642],"400D":[7054,-1501,-990,-8156,15544,2812,-1278,1414,7796],"REBELXTI":[7054,-1501,-990,-8156,15544,2812,-1278,1414,7796],"5D":[6347,-479,-972,-8297,15954,2480,-1968,2131,7649],"6D":[7034,-804,-1014,-4420,12564,2058,-851,1994,5758],"70D":[7034,-804,-1014,-4420,12564,2058,-851,1994,5758],"7D":[6844,-996,-856,-3876,11761,2396,-593,1772,6198],"60D":[6719,-994,-925,-4408,12426,2211,-887,2129,6051],"40D":[6071,-747,-856,-7653,15365,2441,-2025,2553,7315],"450D":[5784,-262,-821,-7539,15064,2672,-1982,2681,7427],"REBELXSI":[5784,-262,-821,-7539,15064,2672,-1982,2681,7427],"500D":[4763,712,-646,-6821,14399,2640,-1921,3276,6561],"REBELT1I":[4763,712,-646,-6821,14399,2640,-1921,3276,6561],"550D":[6941,-1164,-857,-3825,11597,2534,-416,1540,6039],"REBELT2I":[6941,-1164,-857,-3825,11597,2534,-416,1540,6039],"600D":[6461,-907,-882,-4300,12184,2378,-819,1944,5931],"REBELT3I":[6461,-907,-882,-4300,12184,2378,-819,1944,5931],"1000D":[6771,-1139,-977,-7818,15123,2928,-1244,1437,7533],"REBELXS":[6771,-1139,-977,-7818,15123,2928,-1244,1437,7533]};
+const SNM={"ILCE-7M3":[7374,-2389,-551,-5435,13162,2519,-1006,1795,6552],"ILCE-7M2":[5271,-712,-347,-6153,13653,2763,-1601,2366,7242],"ILCE-7":[5271,-712,-347,-6153,13653,2763,-1601,2366,7242],"ILCE-7M4":[7460,-2365,-588,-5687,13442,2474,-624,1156,6584],"ILCE-7R":[4913,-541,-202,-6130,13513,2906,-1564,2151,7183],"ILCE-7RM2":[6629,-1900,-483,-4618,12349,2550,-622,1381,6514],"ILCE-7RM3":[6640,-1847,-503,-5238,13010,2474,-993,1673,6527],"ILCE-7RM4":[7662,-2686,-660,-5240,12965,2530,-796,1508,6167],"ILCE-7S":[5838,-1430,-246,-3497,11477,2297,-748,1885,5778],"ILCE-7SM2":[5838,-1430,-246,-3497,11477,2297,-748,1885,5778],"ILCE-9":[6389,-1703,-378,-4562,12265,2587,-670,1489,6550],"ILCE-6300":[5973,-1695,-419,-3826,11797,2293,-639,1398,5789],"ILCE-6500":[5973,-1695,-419,-3826,11797,2293,-639,1398,5789]};
+const CANON_DEF=[6722,-635,-963,-4287,12460,2028,-908,2162,5668],SONY_DEF=[7374,-2389,-551,-5435,13162,2519,-1006,1795,6552];
+// Sony-SR2-Block entschlüsseln (wie dcraw/BayerLab); b = Uint8Array (wird verändert)
+function sonyDecrypt(b,key){const pad=new Uint32Array(128);let k=key>>>0;
+ for(let p=0;p<4;p++){k=(Math.imul(k,48828125)+1)>>>0;pad[p]=k}
+ pad[3]=(pad[3]<<1)|((pad[0]^pad[2])>>>31);
+ for(let p=4;p<127;p++)pad[p]=((pad[p-4]^pad[p-2])<<1)|((pad[p-3]^pad[p-1])>>>31);
+ for(let p=0;p<127;p++){const v=pad[p];pad[p]=(v>>>24)|((v>>>8)&0xFF00)|((v<<8)&0xFF0000)|(v<<24)}
+ const w=b.length>>2,d=new DataView(b.buffer,b.byteOffset,b.byteLength);
+ for(let i=0;i<w;i++){const p=i+127;pad[p&127]=pad[(p+1)&127]^pad[(p+65)&127];d.setUint32(4*i,(d.getUint32(4*i,true)^pad[p&127])>>>0,true)}}
+function bitsle(p,o,bp,n){const b0=bp>>3,b1=(bp+n-1)>>3;let v=0;for(let i=b1;i>=b0;i--)v=(v<<8)|p[o+i];return(v>>>(bp&7))&((1<<n)-1)}
+// ARW2 ("Komprimiert"): Blöcke zu 16 Pixeln (11 Bit max/min, 4 Bit Index, 7-Bit-Deltas), Tonkurve aus Tag 0x7010
+function arw2Decode(s,W,H,sc,hasCurve){
+ if(W<32||H<1||s.length<W*(H-1)+W)throw new Error('Sony ARW2: Daten zu kurz für die Bildgröße.');
+ const curve=new Uint16Array(4096);
+ if(hasCurve){const k=[0,0,0,0,0,4095];for(let i=0;i<4;i++)k[i+1]=(sc[i]>>2)&0xfff;
+  for(let i=0;i<5;i++)for(let j=k[i]+1;j<=k[i+1];j++){const v=curve[j-1]+(1<<i);curve[j]=v>65535?65535:v}}
+ else for(let j=0;j<4096;j++)curve[j]=j*4>16383?16383:j*4;
+ const out=new Uint16Array(W*H);
+ for(let y=0;y<H;y++){const ro=y*W,oo=y*W;let done=0;
+  for(let c0=0;c0+32<=W;c0+=32){
+   for(let j=0;j<2;j++){const bo=ro+c0+j*16;
+    const mx=bitsle(s,bo,0,11),mn=bitsle(s,bo,11,11),imax=bitsle(s,bo,22,4),imin=bitsle(s,bo,26,4);
+    let sh=0;const dl=mx-mn;while(sh<4&&(0x80<<sh)<=dl)sh++;
+    let bit=30;
+    for(let i=0;i<16;i++){let v;
+     if(i==imax)v=mx;else if(i==imin)v=mn;else{v=(bitsle(s,bo,bit,7)<<sh)+mn;if(v>0x7ff)v=0x7ff;bit+=7}
+     out[oo+c0+j+i*2]=curve[v<<1]}}
+   done=c0+32}
+  for(let x=done;x<W;x++)out[oo+x]=x>=2?out[oo+x-2]:0}
+ return out}
+function arwUnpack12(s,W,H){const row=Math.floor((W*3+1)/2);
+ if(W<2||H<1||s.length<row*H)throw new Error('Sony ARW: 12-Bit-Daten zu kurz für die Bildgröße.');
+ const out=new Uint16Array(W*H);
+ for(let y=0;y<H;y++){let p=row*y;const o=y*W;let x=0;
+  for(;x+1<W;x+=2,p+=3){out[o+x]=s[p]|((s[p+1]&15)<<8);out[o+x+1]=(s[p+1]>>4)|(s[p+2]<<4)}
+  if(W&1)out[o+W-1]=s[p]|((s[p+1]&15)<<8)}
+ return out}
 // ---------- Nikon NEF ----------
 const NKT=[[[0,1,5,1,1,1,1,1,1,2,0,0,0,0,0,0],[5,4,3,6,2,7,1,0,8,9,11,10,12,0]],
  [[0,1,5,1,1,1,1,1,1,2,0,0,0,0,0,0],[0x39,0x5a,0x38,0x27,0x16,5,4,3,2,1,0,11,12,12]],
@@ -563,9 +604,9 @@ async function load(buf,JP){
  const L=[],seen=new Set();
  const walk=o=>{while(o&&!seen.has(o)&&o<buf.byteLength){seen.add(o);const t=ifd(o);L.push(t);for(const s of V(t,330,[]))walk(s);o=t.next}};
  walk(u32(4));
- if(!JP&&dv.getUint8(8)==0x43&&dv.getUint8(9)==0x52)throw new Error('Canon CR2 wird nicht mehr unterstützt. Bitte DNG, NEF oder TIFF verwenden.');
+ const isCR2=!JP&&le&&buf.byteLength>16&&dv.getUint8(8)==0x43&&dv.getUint8(9)==0x52&&dv.getUint8(10)==2;
  let mkS='';try{mkS=String.fromCharCode(...(V(L[0],271,[])||[])).toUpperCase()}catch(e){}
- if(!JP&&mkS.includes('SONY')&&!V(L[0],50706,null))throw new Error('Sony ARW wird nicht mehr unterstützt. Bitte DNG, NEF oder TIFF verwenden.');
+ const isSony=!JP&&!isCR2&&mkS.startsWith('SONY')&&!L.some(t=>t[50706]);
  let N=null,nkWL=65535;
  try{const ex=V(L[0],34665,[0])[0],e=ex&&ifd(ex)[37500];
   if(e&&e.c>20&&String.fromCharCode(...[0,1,2,3,4].map(i=>dv.getUint8(e.p+i)))=='Nikon'&&dv.getUint8(e.p+6)>=2){
@@ -575,15 +616,96 @@ async function load(buf,JP){
    if(w&&w.c>=4&&(w.ty==5||w.ty==11)){const r=[0,1,2,3].map(i=>{if(w.ty==11)return dv.getFloat32(w.p+i*4,mle);const dn=g32(w.p+i*8+4);return dn?g32(w.p+i*8)/dn:0});if(r[0]>0&&r[1]>0&&r[2]>0)N.wb=r}}}
  catch(e){N=null}
  let B=null,bs=0;
- if(JP)B=L[0];else for(const t of L){const ph=V(t,262,[0])[0],cp=V(t,259,[1])[0],raw=ph==32803||ph==34892;
-  if(!(raw||ph<=2)||!(cp==1||cp==8||cp==32946||cp==7&&raw||cp==34713&&raw))continue;
+ if(JP)B=L[0];else if(isCR2){const ro=u32(12);if(ro<8||ro+2>buf.byteLength)throw new Error('Canon CR2: Rohdaten-IFD nicht gefunden.');B=ifd(ro)}
+ else for(const t of L){const ph=V(t,262,[0])[0],cp=V(t,259,[1])[0],raw=ph==32803||ph==34892;
+  if(!(raw||ph<=2)||!(cp==1||cp==8||cp==32946||cp==7&&raw||cp==34713&&raw||(cp==32767||cp==32766)&&raw&&isSony))continue;
   const sc=V(t,256,[0])[0]*V(t,257,[0])[0]*(raw?4:1);if(sc>bs){bs=sc;B=t}}
  if(!B)throw new Error('Kein unterstütztes Bild gefunden (LZW/PackBits-TIFF, verlustbehaftetes DNG und NEF „High Efficiency“ werden nicht unterstützt).');
  const M=k=>V(B,k,null)||V(L[0],k,null);
- const W=JP?JP.w:V(B,256)[0],H=JP?JP.h:V(B,257)[0],spp=JP?3:V(B,277,[1])[0],bps=JP?(JP.bps||8):V(B,258,[8])[0],cp=JP?1:V(B,259,[1])[0],pr=JP?1:V(B,317,[1])[0],ph=JP?2:V(B,262,[1])[0];
+ // --- Canon CR2: SensorInfo + Weißabgleich aus dem MakerNote ---
+ const canonOpen=()=>{const c={ok:false,has:false};
+  try{const ex=V(L[0],34665,[0])[0];if(!ex)return c;const e=ifd(ex)[37500];if(!e||e.c<16)return c;
+   const mo=e.p,nn=u16(mo);if(nn<1||nn>600||mo+2+nn*12>buf.byteLength)return c;const mi=ifd(mo);
+   const cd=mi[0x4001];
+   if(cd&&cd.c>500){const n=cd.c,first=n==582?25:n==653?34:n==5120?71:63,cand=[first,63,71,75,79,25,34,67],num=i=>rd(cd.ty,cd.p+i*cd.z);
+    for(const idx of cand){if(c.has)break;if(idx+4>n)continue;
+     const R=num(idx),G1=num(idx+1),G2=num(idx+2),Bl=num(idx+3),G=(G1+G2)/2;
+     if(R>0&&G1>0&&G2>0&&Bl>0&&G>=256&&G<=4096&&Math.abs(G1-G2)<=.1*G&&R/G>.4&&R/G<8&&Bl/G>.4&&Bl/G<8){c.has=true;c.wb=[R/G,1,Bl/G];c.idx=idx}}
+    c.cdLen=n}
+   const si=mi[0xE0];if(!si||si.c<9)return c;
+   const v=[];for(let i=0;i<9;i++)v.push(rd(si.ty,si.p+i*si.z));
+   c.sw=v[1];c.sh=v[2];c.l=v[5];c.t=v[6];c.r=v[7];c.b=v[8];
+   c.ok=c.sw>=16&&c.sh>=16&&c.l>=0&&c.t>=0&&c.r<c.sw&&c.b<c.sh&&c.r-c.l+1>=16&&c.b-c.t+1>=16}catch(e){}
+  return c};
+ // --- Sony SR2: verschlüsselter Block hinter DNGPrivateData (Weißabgleich, Schwarz-/Weißpegel) ---
+ const sonyOpen=()=>{const S={ok:false};
+  try{const pe=L[0][50740];if(!pe||!le)return S;const bytes=pe.c*(pe.ty==3?2:pe.ty==4||pe.ty==13?4:1);
+   if(bytes<4||pe.p+4>buf.byteLength)return S;
+   const po=u32(pe.p);if(po+2>buf.byteLength)return S;const n=u16(po);if(po+2+n*12>buf.byteLength)return S;
+   let soff=0,slen=0,skey=0,have=0;
+   for(let i=0;i<n;i++){const e=po+2+i*12,tag=u16(e);if(tag==0x7200){soff=u32(e+8);have|=1}else if(tag==0x7201){slen=u32(e+8);have|=2}else if(tag==0x7221){skey=u32(e+8);have|=4}}
+   if(have!=7||slen<14||slen>(16<<20)||soff+slen>buf.byteLength)return S;
+   const blk=new Uint8Array(buf.slice(soff,soff+slen));sonyDecrypt(blk,skey);
+   const bd=new DataView(blk.buffer),g16=o=>bd.getUint16(o,true),g32=o=>bd.getUint32(o,true),cnt=g16(0);
+   if(2+cnt*12>slen||cnt<1||cnt>2000)return S;
+   S.ok=true;const SZB=[0,1,1,2,4,8,1,1,2,4,8,4,8,4];
+   const vals=e=>{const ty=g16(e+2),c=g32(e+4);if(ty<1||ty>13||c==0||c>4096)return null;const sz=SZB[ty];let p;
+    if(sz*c<=4)p=e+8;else{const o=g32(e+8);if(o<soff||o-soff+sz*c>slen)return null;p=o-soff}
+    const out=[];for(let i=0;i<Math.min(c,8);i++){const q=p+i*sz;
+     if(ty==1||ty==7||ty==2)out.push(blk[q]);else if(ty==6)out.push(bd.getInt8(q));else if(ty==3)out.push(g16(q));else if(ty==8)out.push(bd.getInt16(q,true));
+     else if(ty==4||ty==13)out.push(g32(q));else if(ty==9)out.push(bd.getInt32(q,true));else return null}
+    return out};
+   const plaus=(r,g,b)=>r>0&&g>0&&b>0&&r/g>.25&&r/g<10&&b/g>.25&&b/g<10;
+   let grbg=null,rggb=null,bl2=false;
+   for(let i=0;i<cnt;i++){const e=2+i*12,tag=g16(e);
+    if(tag!=0x7303&&tag!=0x7313&&tag!=0x7310&&tag!=0x7300&&tag!=0x787f)continue;
+    const v=vals(e);if(!v)continue;
+    if(tag==0x7303&&v.length>=4)grbg=v.slice(0,4);
+    else if(tag==0x7313&&v.length>=4)rggb=v.slice(0,4);
+    else if(tag==0x7310||(tag==0x7300&&!bl2)){if(tag==0x7310)bl2=true;
+     const k=v.length>=4?4:1;let ok=true;for(let j=0;j<k;j++)if(v[j]<0||v[j]>16383)ok=false;
+     if(ok)S.bl=[0,1,2,3].map(j=>v.length>=4?v[j]:v[0])}
+    else if(tag==0x787f&&v.length>=1&&v[0]>=255&&v[0]<=65535)S.wl=v[0]}
+   if(grbg){const g=(grbg[0]+grbg[3])/2;if(plaus(grbg[1],g,grbg[2])){S.wb=[grbg[1]/g,1,grbg[2]/g];S.wbSrc=0x7303}}
+   if(!S.wb&&rggb){const g=(rggb[1]+rggb[2])/2;if(plaus(rggb[0],g,rggb[3])){S.wb=[rggb[0]/g,1,rggb[3]/g];S.wbSrc=0x7313}}
+  }catch(e){}
+  return S};
+ const cr2Decode=()=>{
+  const so=V(B,273),sc=V(B,279);if(!so||!sc||!so.length||!sc.length)throw new Error('Canon CR2: Rohdaten-Streifen fehlt.');
+  const off=so[0];let cnt=sc[0];if(off>=buf.byteLength)throw new Error('Canon CR2: Rohdaten liegen außerhalb der Datei.');
+  cnt=Math.min(cnt,buf.byteLength-off);
+  let im;try{im=ljpeg(new Uint8Array(buf,off,cnt))}catch(e){throw new Error('Canon CR2: Lossless-JPEG: '+e.message+' (sRAW/mRAW werden nicht unterstützt).')}
+  const nf=ljpeg.nf,X=ljpeg.X,Y=ljpeg.Y,P=ljpeg.P;
+  if(!(X>0&&Y>0&&nf>0))throw new Error('Canon CR2: Lossless-JPEG: ungültige Bildgröße (sRAW/mRAW werden nicht unterstützt).');
+  let ns=0,w1=0,w2=0;const sl=V(B,0xC640,null);if(sl&&sl.length>=3){ns=sl[0];w1=sl[1];w2=sl[2]}
+  if(ns<0||ns>64||(ns>0&&(w1<1||w2<1)))throw new Error('Canon CR2: Streifenaufteilung ungültig.');
+  const total=X*nf*Y,w0=V(B,256,[0])[0];let w;
+  if(ns>0)w=ns*w1+w2;else if(w0>=16&&total%w0==0)w=w0;else w=X*nf;
+  if(w<16||total%w!=0)throw new Error('Canon CR2: Bildgröße passt nicht zu den Daten (sRAW/mRAW werden nicht unterstützt).');
+  const h=total/w;if(h<16||total>2**28)throw new Error('Canon CR2: Bildgröße passt nicht zu den Daten (sRAW/mRAW werden nicht unterstützt).');
+  const d=new Uint16Array(total);
+  if(ns>0){const sz=w1*h;for(let j=0;j<total;j++){let i=Math.floor(j/sz);const last=i>=ns;if(last)i=ns;const jj=j-i*sz,ww=last?w2:w1;d[Math.floor(jj/ww)*w+jj%ww+i*w1]=im[j]}}
+  else d.set(im);
+  return{d,w,h,wl:Math.min(65535,P>=8&&P<=16?(2**P)-1:65535)}};
+ const arwDecode=()=>{
+  const aw=V(B,256,[0])[0],ah=V(B,257,[0])[0],bpsA=V(B,258,[8])[0],so=V(B,273),sc=V(B,279);
+  if(aw<32||ah<16||aw*ah>2**28||!so||!sc||!so.length||!sc.length)throw new Error('Sony ARW: Bildgröße oder Datenstreifen ungültig.');
+  const off=so[0];let cnt=sc[0];if(off>=buf.byteLength)throw new Error('Sony ARW: Rohdaten liegen außerhalb der Datei.');
+  cnt=Math.min(cnt,buf.byteLength-off);const u=new Uint8Array(buf,off,cnt);let d,bits;
+  if(cnt==aw*ah||(bpsA==8&&cnt>=aw*ah)){const ce=M(0x7010),hc=!!(ce&&ce.length>=4);d=arw2Decode(u,aw,ah,hc?ce.slice(0,4):[0,0,0,0],hc);bits=14}
+  else if(bpsA==12&&cnt>=Math.floor((aw*3+1)/2)*ah){d=arwUnpack12(u,aw,ah);bits=12}
+  else throw new Error('Sony ARW 1.0 / SRF (A100 und ältere Modelle) wird nicht unterstützt.');
+  return{d,w:aw,h:ah,bits}};
+ let PRE=null,CN=null,SY=null;
+ if(isCR2){CN=canonOpen();PRE=cr2Decode()}
+ else if(isSony){SY=sonyOpen();const cpB=V(B,259,[1])[0];
+  if(cpB==32766)throw new Error('Sony ARW 6.0 (leichtgewichtiges RAW) wird nicht unterstützt. Bitte in der Kamera „Unkomprimiert“ oder „Verlustfrei komprimiert“ wählen.');
+  if(V(B,277,[1])[0]!=1)throw new Error('Sony: Dateien mit mehreren Kanälen je Pixel (Pixel-Shift ARQ, verkleinerte RAW-Formate) werden nicht unterstützt.');
+  if(cpB==32767)PRE=arwDecode()}
+ const W=PRE?PRE.w:JP?JP.w:V(B,256)[0],H=PRE?PRE.h:JP?JP.h:V(B,257)[0],spp=PRE?1:JP?3:V(B,277,[1])[0],bps=PRE?16:JP?(JP.bps||8):V(B,258,[8])[0],cp=PRE?1:JP?1:V(B,259,[1])[0],pr=JP||PRE?1:V(B,317,[1])[0],ph=PRE?32803:JP?2:V(B,262,[1])[0];
  if(bps!=8&&bps!=16&&cp!=7&&cp!=34713&&!(cp==1&&(bps==12||bps==14)))throw new Error('Nur 8 und 16 Bit (unkomprimiert/Deflate) bzw. Lossless-JPEG werden unterstützt.');
- const tw=JP?0:V(B,322,[0])[0],th=tw?V(B,323)[0]:V(B,278,[H])[0],cw=tw||W,off=JP?[]:V(B,tw?324:273),cnt=JP?[]:V(B,tw?325:279),tpr=Math.ceil(W/cw);
- const data=JP?JP.data:new Uint16Array(W*spp*H);
+ const tw=JP?0:V(B,322,[0])[0],th=tw?V(B,323)[0]:V(B,278,[H])[0],cw=tw||W,off=JP||PRE?[]:V(B,tw?324:273),cnt=JP||PRE?[]:V(B,tw?325:279),tpr=Math.ceil(W/cw);
+ const data=PRE?PRE.d:JP?JP.data:new Uint16Array(W*spp*H);
  for(let i=0;i<off.length;i++){
   const x0=(i%tpr)*cw,y0=Math.floor(i/tpr)*th,ch=tw?th:Math.min(th,H-y0);let u=new Uint8Array(buf,off[i],Math.min(cnt[i],buf.byteLength-off[i])),d;
   if(cp==34713){if(!N)throw new Error('Nikon-MakerNote nicht lesbar (nur NEF mit Nikon-Typ-3-MakerNote werden unterstützt).');const nr=nikonRaw(u,cw,ch,bps,N);d=nr.d;nkWL=nr.wl}
@@ -597,19 +719,40 @@ async function load(buf,JP){
   for(let r=0;r<ch&&y0+r<H;r++){const n=Math.min(cw,W-x0)*spp;data.set(d.subarray(r*cw*spp,r*cw*spp+n),((y0+r)*W+x0)*spp)}
  }
  const lt=M(50712);if(lt){const n=lt.length;for(let i=0;i<data.length;i++)data[i]=lt[data[i]<n?data[i]:n-1]}
- const cfa=ph==32803,A=M(50829)||[0,0,H,W],R_={W,H,spp,data,cfa,bps,top:A[0],left:A[1],ah:A[2]-A[0],aw:A[3]-A[1],gam:!cfa&&!M(50706)&&!M(50721)&&!M(50722)&&ph!=34892};
+ let A=M(50829)||[0,0,H,W],sonyCrop=false;
+ if(isCR2&&CN.ok&&CN.r<W&&CN.b<H)A=[CN.t,CN.l,CN.b+1,CN.r+1];
+ if(isSony){const e=M(0x7038);if(e&&e.length>=2){const sw=e[0],sh=e[1];if(sw>=16&&sh>=16&&sw<=W&&sh<=H&&sw>=W-1024&&sh>=H-1024){A=[0,0,sh,sw];sonyCrop=true}}}
+ if(isCR2||isSony){if(A[0]<0||A[1]<0||A[2]>H||A[3]>W||A[2]-A[0]<16||A[3]-A[1]<16){A=[0,0,H,W];sonyCrop=false}}
+ const cfa=ph==32803,R_={W,H,spp,data,cfa,bps,top:A[0],left:A[1],ah:A[2]-A[0],aw:A[3]-A[1],gam:!cfa&&!M(50706)&&!M(50721)&&!M(50722)&&ph!=34892};
  const bl=M(50714)||[0];R_.bl=bl.length>=4?bl.slice(0,4):[bl[0],bl[0],bl[0],bl[0]];
- if(cfa&&cp==34713&&!M(50714)){const hs=new Uint32Array(65536);let hn=0;
+ const hasBL=!!M(50714);let sBits=0,crBl=false,syBl=false;
+ if(isCR2)nkWL=PRE.wl;
+ if(isSony){sBits=PRE&&PRE.bits?PRE.bits:(bps>=12&&bps<=14?bps:14);nkWL=2**sBits-1}
+ if(SY&&SY.bl){const dd=2**(14-sBits);R_.bl=SY.bl.map(x=>x/dd);syBl=true}
+ if(isCR2&&!hasBL&&CN.ok&&CN.l>=40){const sm=[0,0,0,0],nn=[0,0,0,0],x1=CN.l-8;
+  for(let y=CN.t;y<=CN.b&&y<H;y++)for(let x=8;x<x1;x++){const k=((y&1)<<1)|(x&1);sm[k]+=data[y*W+x];nn[k]++}
+  let good=true;const b4=[0,0,0,0];for(let k=0;k<4;k++){const m=nn[k]>100?sm[k]/nn[k]:0;if(m<nkWL*.005||m>nkWL*.25)good=false;b4[k]=m}
+  crBl=good;R_.bl=good?b4:[0,0,0,0]}
+ if(cfa&&(cp==34713||isCR2||isSony)&&!hasBL&&!crBl&&!syBl){const hs=new Uint32Array(65536);let hn=0;
   for(let y=0;y+1<H;y+=8)for(let x=0;x+1<W;x+=8)for(let j=0;j<2;j++)for(let i=0;i<2;i++){hs[data[(y+j)*W+x+i]]++;hn++}
   const tg=hn*2e-4;let sm=0,b0=0;for(let v=0;v<65536;v++){sm+=hs[v];if(sm>=tg){b0=v;break}}
-  if(b0>=nkWL*.02&&b0<=nkWL*.08){R_.bl=[b0,b0,b0,b0];R_.blEst=b0}}
- const wl=(M(50717)||[(cp==34713?nkWL:bps==16||cp==7||lt?65535:bps>8?(1<<bps)-1:255)])[0];R_.sc=1/Math.max(1,wl-R_.bl[0]);R_.wl=wl;
- if(cfa){const d=M(33421)||[2,2];if(d[0]!=2||d[1]!=2)throw new Error('Nur 2×2-Farbfilter (Bayer) werden unterstützt.');R_.pat=M(33422)||[0,1,1,2];if(R_.pat.some(c=>c>2))throw new Error('Dieses Farbfilter-Muster wird nicht unterstützt.')}
- const dp7=M(50740),ru=dp7&&rdvUnpack(Uint8Array.from(dp7)),decWL=!!ru&&ru.origLen==0&&ru.origIfd0==1;
- if(cfa&&(!M(50717)||decWL)){const st=5,g=[];for(let y=0;y<H;y+=st)for(let x=0;x<W;x+=st)if(R_.pat[((y&1)<<1)|(x&1)]==1)g.push(data[y*W+x]);
+  if(b0>=nkWL*(isCR2?.01:.02)&&b0<=nkWL*(isCR2?.25:.08)){R_.bl=[b0,b0,b0,b0];R_.blEst=b0}}
+ if(isCR2&&!crBl&&R_.bl[0]<=0){const v=nkWL>8000?2048:128;R_.bl=[v,v,v,v]}
+ if(isSony&&!syBl&&!hasBL&&R_.bl[0]<=0){const v=nkWL>8000?512:128;R_.bl=[v,v,v,v]}
+ let wl=(M(50717)||[(cp==34713||isCR2||isSony?nkWL:bps==16||cp==7||lt?65535:bps>8?(1<<bps)-1:255)])[0];if(SY&&SY.wl)wl=SY.wl/2**(14-sBits);R_.sc=1/Math.max(1,wl-R_.bl[0]);R_.wl=wl;R_.wlTag=!!M(50717);R_.actA=A.slice(0,4);
+ if(cfa){const d=M(33421)||[2,2];if(d[0]!=2||d[1]!=2)throw new Error('Nur 2×2-Farbfilter (Bayer) werden unterstützt.');R_.pat=M(33422)||[0,1,1,2];if(R_.pat.some(c=>c>2))throw new Error('Dieses Farbfilter-Muster wird nicht unterstützt.');
+  if(isCR2){const m=[0,0,0,0];
+   for(let y=R_.top;y+1<R_.top+R_.ah;y+=6)for(let x=R_.left;x+1<R_.left+R_.aw;x+=6){const yy=y&~1,xx=x&~1;for(let k=0;k<4;k++){const v=data[(yy+(k>>1))*W+xx+(k&1)]-R_.bl[k];m[k]+=v>0?v:0}}
+   const a=m[0]+m[3],b=m[1]+m[2];
+   if(Math.abs(a-b)>=.1*Math.max(a,b)){const diag=a>b?0:1,pk=diag==0?1:0,qk=diag==0?2:3,gR=CN.has?CN.wb[0]:2,gB=CN.has?CN.wb[2]:1.5,rho=gB/gR,
+     obs=(m[pk]>1?m[pk]:1)/(m[qk]>1?m[qk]:1),dR=Math.abs(Math.log(obs)-Math.log(rho)),dB=Math.abs(Math.log(obs)+Math.log(rho)),pR=Math.abs(dR-dB)>=.3?dR<dB:diag==1;
+    if(diag==0)R_.pat=[1,pR?0:2,pR?2:0,1];else R_.pat=[pR?0:2,1,1,pR?2:0]}}}
+ const dpE=devPayload(M(50740)),dsE=dpE?dpE.text:'';
+ const satAuto=!M(50717)||/^(raw|x)_sat_auto=1$/m.test(dsE);R_.satAuto=satAuto;
+ if(cfa&&satAuto){const st=5,g=[];for(let y=0;y<H;y+=st)for(let x=0;x<W;x+=st)if(R_.pat[((y&1)<<1)|(x&1)]==1)g.push(data[y*W+x]);
   let mx=0;for(const v of g)if(v>mx)mx=v;const tol=mx>>7;let n=0;for(const v of g)if(v>=mx-tol)n++;
   R_.sat=n>=Math.max(10,g.length*3e-4)?(mx-tol-R_.bl[0])*R_.sc:0}
- if(cfa&&!M(50829)&&!M(50717)){
+ if(cfa&&!M(50829)&&!M(50717)&&!(isCR2&&CN.ok)&&!sonyCrop){
   const prof=(len,cross,get)=>{const m=[];for(let i=0;i+1<len;i+=2){let s=0,n=0;for(let j=0;j<cross;j+=7){s+=get(i,j)+get(i+1,j);n+=2}m.push(s/n)}return m};
   const cut=m=>{const L=Math.min(64,m.length>>2);if(m.length<L+32)return 0;let ref=0;for(let i=L;i<L+32;i++)ref+=m[i]/32;if(ref<8)return 0;let n=0;while(n<L&&m[n]<.5*ref)n++;return n*2};
   const cm=prof(W,H,(x,y)=>data[y*W+x]),rm=prof(H,W,(y,x)=>data[y*W+x]);
@@ -623,15 +766,23 @@ async function load(buf,JP){
    const xy=M(50729);let ok=false;
    if(xy&&xy.length>=2&&xy[1]>0&&cm&&cm.length>=9){const X=xy[0]/xy[1],Z=(1-xy[0]-xy[1])/xy[1],nv=[cm[0]*X+cm[1]+cm[2]*Z,cm[3]*X+cm[4]+cm[5]*Z,cm[6]*X+cm[7]+cm[8]*Z];
     if(nv.every(v=>v>0)){R_.wb=[nv[1]/nv[0],1,nv[1]/nv[2]];ok=true}}
-   if(!ok)R_.autoWB=true}}
+   if(!ok)R_.autoWB=true}
+  if(/^(raw|x)_wb_auto=1$/m.test(dsE))R_.autoWB=true}
  const tx=(t,k)=>(V(t,k,[])||[]).map(c=>String.fromCharCode(c)).join('').replace(/\0.*/s,'').trim();
  R_.cam=(tx(L[0],271)+' '+tx(L[0],272)).trim();R_.mk=tx(L[0],271);R_.md=tx(L[0],272);
  if(cfa&&!cm){
-  const mk=R_.cam.toUpperCase().replace(/NIKON|CORPORATION|[\s_]/g,''),key=NKM[mk]?mk:null;
-  const cdb=null;let c=mul((cdb||NKM[key||'D700']).map(x=>x/1e4),SRGB2XYZ);for(let i=0;i<3;i++){const s=c[i*3]+c[i*3+1]+c[i*3+2];for(let j=0;j<3;j++)c[i*3+j]/=s}
-  R_.M=inv(c);R_.prof=key||(cdb?cdb.name:'Allgemeines Standardprofil');
-  const mc=NKC[mk];if(mc&&R_.crop){const q=R_.crop;R_.left-=q[0];R_.top-=q[2];R_.aw+=q[0]+q[1];R_.ah+=q[2]+q[3];R_.crop=null}if(mc){R_.left+=mc[0];R_.top+=mc[2];R_.aw-=mc[0]+mc[1];R_.ah-=mc[2]+mc[3];R_.crop=mc.slice()}
-  if(N&&N.wb){R_.wb=[N.wb[0]/N.wb[2],1,N.wb[1]/N.wb[2]];R_.autoWB=false}else R_.autoWB=true}
+  let mk=R_.cam.toUpperCase().replace(/[\s_]/g,'').replace(/NIKON/g,'').replace(/CORPORATION/g,'');if(isSony)mk=mk.replace(/SONY/g,'');if(isCR2)mk=mk.replace(/CANON/g,'').replace(/EOS/g,'').replace(/DIGITAL/g,'');
+  const TB=isCR2?CNM:isSony?SNM:NKM,DF=isCR2?CANON_DEF:isSony?SONY_DEF:NKM.D700,key=TB[mk]?mk:null;
+  const cdb=null;let c=mul((cdb||(key?TB[key]:DF)).map(x=>x/1e4),SRGB2XYZ);for(let i=0;i<3;i++){const s=c[i*3]+c[i*3+1]+c[i*3+2];for(let j=0;j<3;j++)c[i*3+j]/=s}
+  R_.M=inv(c);R_.prof=key||(cdb?cdb.name:'Allgemeines Standardprofil');R_.cmx=(cdb||(key?TB[key]:DF)).map(x=>x/1e4);R_.cmIll=21;R_.cmFallback=!key;
+  const mc=isCR2||isSony?null:NKC[mk];if(mc&&R_.crop){const q=R_.crop;R_.left-=q[0];R_.top-=q[2];R_.aw+=q[0]+q[1];R_.ah+=q[2]+q[3];R_.crop=null}if(mc){R_.left+=mc[0];R_.top+=mc[2];R_.aw-=mc[0]+mc[1];R_.ah-=mc[2]+mc[3];R_.crop=mc.slice()}
+  const f0=x=>x.toFixed(0),pt=R_.pat.map(c=>'RGB'[c]).join('');
+  if(isCR2){if(CN.has){R_.wb=[CN.wb[0],1,CN.wb[2]];R_.autoWB=false}
+   R_.prof+=(CN.has?` · Kamera-WB R${CN.wb[0].toFixed(2)} B${CN.wb[2].toFixed(2)} (Wort ${CN.idx})`:` · WB geschätzt (ColorData ${CN.cdLen||0})`)+` · Schwarz ${R_.bl.map(f0).join('/')}${crBl?' (gemessen)':' (geschätzt)'} Weiß ${f0(wl)} · Sensorinfo ${CN.ok?'ja':'nein'} · Muster ${pt}`}
+  else if(isSony&&SY&&SY.wb){R_.wb=[SY.wb[0],1,SY.wb[2]];R_.autoWB=false;
+   R_.prof+=` · Kamera-WB R${SY.wb[0].toFixed(2)} B${SY.wb[2].toFixed(2)} (Tag 0x${SY.wbSrc.toString(16).toUpperCase()}) · Schwarz ${R_.bl.map(f0).join('/')} · Weiß ${f0(wl)} · Bittiefe ${sBits}${sonyCrop?' · Bildgröße aus Datei':''}`}
+  else if(N&&N.wb){R_.wb=[N.wb[0]/N.wb[2],1,N.wb[1]/N.wb[2]];R_.autoWB=false}
+  else{R_.autoWB=true;if(isSony)R_.prof+=` · WB geschätzt (kein SR2) · Schwarz ${f0(R_.bl[0])} · Weiß ${f0(wl)} · Bittiefe ${sBits}`}}
  try{
   const ent=(t,k)=>{const x=t[k];if(!x)return null;const ty=x.ty,c=x.c;
    if(ty<1||ty>12||x.z*c>2e6||x.p+x.z*c>buf.byteLength)return null;
@@ -647,14 +798,21 @@ async function load(buf,JP){
    exif:sub(34665,[37500,40965]),gps:sub(34853,[])};
  }catch(e){R_.meta=null}
  try{R_.sections=metaAll(buf,dv,le,L,N);R_.sum=R_.sections.sum||{}}catch(e){R_.sections=[];R_.sum={}}
- R_.act=[A[0],A[1]];R_.ori=V(L[0],274,[1])[0]||1;
+ R_.act=isCR2?[0,0]:[A[0],A[1]];R_.ori=V(L[0],274,[1])[0]||1;
+ if(cfa){if(cm&&cm.length>=9){R_.cmx=cm.slice(0,9);R_.cmIll=M(50722)?(M(50779)||[0])[0]:(M(50778)||[0])[0];R_.cmFallback=false}R_.opc=M(51009)||null}
  if(cfa){
   const dco=M(50719),dcs=M(50720);
   if(!R_.crop&&dco&&dcs&&dco.length>=2&&dcs.length>=2){const cx=Math.round(dco[0])&~1,cy=Math.round(dco[1])&~1,cw=Math.round(dcs[0]),ch=Math.round(dcs[1]);
    if(cx>=0&&cy>=0&&cw>=16&&ch>=16&&cx+cw<=R_.aw&&cy+ch<=R_.ah){R_.left+=cx;R_.top+=cy;R_.aw=cw;R_.ah=ch}}
   const og=M(51009);
   if(og&&og.length>12){try{R_.gm=gainMaps(og,A[3]-A[1],A[2]-A[0])}catch(e){R_.gm=null}}}
- {const dp=M(50740);if(dp&&dp.length>14&&String.fromCharCode(...dp.slice(0,14))==DEVTAG)R_.devSet=new TextDecoder().decode(Uint8Array.from(dp.slice(14)))}
+ if(dpE){R_.devKind=dpE.kind;R_.devRaw=dpE.text;
+  if(dpE.kind=='bl'){ // BayerLab: DefaultCrop enthält Randpixel-Zuschnitt und Rahmen (für andere Programme); beides steht als Einstellung und darf nicht doppelt wirken -> Ausschnitt um dcrop weiten
+   const m=/^dcrop=(\d+),(\d+),(\d+),(\d+)/m.exec(dpE.text);
+   if(cfa&&m){const d=m.slice(1).map(Number),l=R_.left-d[0],t=R_.top-d[2],w=R_.aw+d[0]+d[1],h=R_.ah+d[2]+d[3];
+    if((d[0]||d[1]||d[2]||d[3])&&l>=A[1]&&t>=A[0]&&l+w<=A[3]&&t+h<=A[2]&&!((l-A[1])&1)&&!((t-A[0])&1)){R_.left=l;R_.top=t;R_.aw=w;R_.ah=h}}
+   R_.devSet=blToHtml(dpE.text)}
+  else R_.devSet=dpE.text}
  R_.base={l:R_.left,t:R_.top,aw:R_.aw,ah:R_.ah};
  return R_;
 }
@@ -1288,9 +1446,9 @@ function wkMsg(e){
  ba.oncontextmenu=e=>e.preventDefault()}
 // ---------- Zoom 100 % (Ausschnitt in voller Auflösung, mit allen Einstellungen, zum Beurteilen der Schärfe) ----------
 const zm={on:false,cx:0,cy:0,c:null,s:1},zv=$('#zv'),zx=zv.getContext('2d');let zr=0,zd=null;
-function zoomOff(){zm.on=false;zm.c=null;cancelAnimationFrame(zr);zv.style.display='none';$('#cv').style.display=R&&pv?'block':'none';$('#zs').value='fit';if(HDIRTY){HDIRTY=false;if(R&&R===HDR_R&&pv0){rotPv();draw()}}}
+function zoomOff(){zm.on=false;zm.c=null;cancelAnimationFrame(zr);zv.style.display='none';$('#cv').style.display=R&&pv?'block':'none';$('#zb').classList.remove('on');if(HDIRTY){HDIRTY=false;if(R&&R===HDR_R&&pv0){rotPv();draw()}}}
 function zoomOn(fx0,fy0){if(!R||!pv)return;const g=geo(R.aw,R.ah);zm.cx=(fx0==null?.5:fx0)*g.OW;zm.cy=(fy0==null?.5:fy0)*g.OH;zm.on=true;setPick(false);
- $('#cv').style.display='none';zv.style.display='block';$('#zs').value=Math.round(zm.s*100);draw()}
+ $('#cv').style.display='none';zv.style.display='block';$('#zb').classList.add('on');draw()}
 function zoomRender(){
  const g=geo(R.aw,R.ah),OW=g.OW,OH=g.OH,dpr=window.devicePixelRatio||1,box=$('#st'),
   vw=Math.max(32,Math.min(OW,Math.floor((box.clientWidth-24)*dpr/zm.s))),vh=Math.max(32,Math.min(OH,Math.floor((box.clientHeight-24)*dpr/zm.s)));
@@ -1308,11 +1466,12 @@ function zoomRender(){
  fx(d,w2,h2,4,255,{sc,A:fx.A,ssc:Math.max(OW,OH)/Math.max(R.aw,R.ah)});post2(d,w2,h2,4,255,{x0:xa,y0:ya,FW:OW,FH:OH});if(clipOn)clipMark(d,w2*h2);
  zm.x0=x0;zm.y0=y0;zv.width=vw;zv.height=vh;zv.style.width=vw*zm.s/dpr+'px';zv.style.height=vh*zm.s/dpr+'px';zv.style.imageRendering=zm.s>1?'pixelated':'auto';
  zx.putImageData(id,-(x0-xa),-(y0-ya),x0-xa,y0-ya,vw,vh);ovDraw()}
+$('#zb').onclick=()=>{if(zm.on)zoomOff();else{if(zm.s!=1)zoomStep(100);zoomOn()}};
 $('#cv').ondblclick=e=>{if(pick||TOOL||!R||!pv)return;const r=e.currentTarget.getBoundingClientRect();zoomOn((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
 zv.ondblclick=()=>zoomOff();
 const ZS=[25,50,75,100,150,200];
 function zoomStep(p){zm.s=p/100;$('#zs').value=p;zm.c=null;if(zm.on&&R&&pv)zoomRender()}
-$('#zs').onchange=()=>{const v=$('#zs').value;if(v=='fit')return zoomOff();zoomStep(+v);if(!zm.on)zoomOn()};
+$('#zs').onchange=()=>{zoomStep(+$('#zs').value);if(!zm.on)zoomOn()};
 zv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const i=ZS.indexOf(Math.round(zm.s*100));zoomStep(ZS[Math.max(0,Math.min(ZS.length-1,i+(e.deltaY<0?1:-1)))])},{passive:false});
 zv.onpointerdown=e=>{if(TOOL&&TOOL!='frame'&&TOOL!='line'&&!e.shiftKey&&e.button==0){if(zhOn())zhDown(e);return}zd={x:e.clientX,y:e.clientY,cx:zm.cx,cy:zm.cy};zv.setPointerCapture(e.pointerId);zv.style.cursor='grabbing'};
 zv.onpointermove=e=>{if(zhOn())zhMove(e);if(!zd)return;const k=window.devicePixelRatio||1;zm.cx=zd.cx-(e.clientX-zd.x)*k/zm.s;zm.cy=zd.cy-(e.clientY-zd.y)*k/zm.s;cancelAnimationFrame(zr);zr=requestAnimationFrame(()=>{if(zm.on&&R&&pv)zoomRender()})};
@@ -1341,19 +1500,18 @@ function setSum(){const m=R.sum||{},de=LANG=='de',D=m.datum,
  rows=[['Datei',R.fname],['Aufnahme',dat],['ISO',m.iso],['Zeit / Blende',[m.zeit,m.blende].filter(Boolean).join(' · ')],['Brennweite',bw],['Blitz',bl],['Messung',me],['Fokusfeld',foc]],
  esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
  $('#sum').innerHTML=rows.map(([k,v])=>`<b>${T(k)}</b><span>${v?esc(v):'–'}</span>`).join('')}
-function expState(){const b=document.querySelector('#exm [data-t="dngraw"]');if(!b)return;const off=!!(R&&!R.cfa);b.disabled=off;b.title=off?T('Nur mit echten RAW-Daten (Bayer) möglich'):''}
-function setInfo(){expState();$('#info').textContent=`${R.cam||T('Kamera unbekannt')}\n${R.aw} × ${R.ah} px · ${R.bps} Bit · ${R.cfa?T('Rohdaten (Bayer)'):'RGB'}`+(R.prof?`\n${T('Farbprofil')}: ${T(R.prof)}`:'')+(R.crop?`\n${T('Rand abgeschnitten (L/R/O/U)')}: ${R.crop.join(' / ')} px`:'')+(R.sessCrop?'\n'+T('Zuschnitt aus dieser Sitzung übernommen'):'')+(R.autoWB?'\n'+T('Weißabgleich: geschätzt (Pipette nutzen)'):'')+(R.blEst?'\n'+T('Schwarzwert: geschätzt')+' ('+R.blEst+')':'')+(R.gm?'\n'+T('Objektivabschattung (GainMap) korrigiert'):'')+(R.restored?'\n'+T('Original und Einstellungen aus dem DNG wiederhergestellt'):R.devSet?'\n'+T('Enthält gespeicherte Entwicklungseinstellungen'):'')}
+function setInfo(){$('#info').textContent=`${R.cam||T('Kamera unbekannt')}\n${R.aw} × ${R.ah} px · ${R.bps} Bit · ${R.cfa?T('Rohdaten (Bayer)'):'RGB'}`+(R.prof?`\n${T('Farbprofil')}: ${T(R.prof)}`:'')+(R.crop?`\n${T('Rand abgeschnitten (L/R/O/U)')}: ${R.crop.join(' / ')} px`:'')+(R.sessCrop?'\n'+T('Zuschnitt aus dieser Sitzung übernommen'):'')+(R.autoWB?'\n'+T('Weißabgleich: geschätzt (Pipette nutzen)'):'')+(R.blEst?'\n'+T('Schwarzwert: geschätzt')+' ('+R.blEst+')':'')+(R.gm?'\n'+T('Objektivabschattung (GainMap) korrigiert'):'')+(R.restored?'\n'+T(R.devKind=='bl'?'Entwicklungseinstellungen (BayerLab-Format) aus dem DNG wiederhergestellt':'Original und Einstellungen aus dem DNG wiederhergestellt'):R.devSet?'\n'+T('Enthält gespeicherte Entwicklungseinstellungen (über „Einstellungen laden“ übernehmbar)'):'')}
 async function open(f){
  msg(T('Lade ')+f.name+' …');await tick();
  try{let buf=await f.arrayBuffer(),fname=f.name,fsize=f.size,dev=null;
   const hd0=new Uint8Array(buf,0,4);
   if(hd0[2]==42||hd0[3]==42){const ex=origFromTiff(buf);if(ex){dev=devFromTiff(buf);buf=ex.data;fname=ex.name||fname;fsize=buf.byteLength}else{const rd=rdvRead(buf);if(rd)dev=rd.settings}}
-  const hd=new Uint8Array(buf,0,2);R=null;R=(hd[0]==255&&hd[1]==216)?await loadJpeg(buf):(hd[0]==137&&hd[1]==80)?await loadPng(buf):await load(buf);name=fname.replace(/\.[^.]+$/,'');R.orig={buf,name:fname};
+  const hd=new Uint8Array(buf,0,2);R=null;R=(hd[0]==255&&hd[1]==216)?await loadJpeg(buf):(hd[0]==137&&hd[1]==80)?await loadPng(buf):await load(buf);name=fname.replace(/\.[^.]+$/,'');R.orig={buf,name:fname};if(!dev&&R.devSet)dev=R.devSet;
   zoomOff();R.fname=fname;R.fsize=fsize;const c0=sessCrop[R.cam]||[0,0,0,0];['l','r','t','b'].forEach((q,i)=>{$('#z_'+q).value=c0[i];$('#zo_'+q).textContent=c0[i]});R.sessCrop=c0.some(Boolean);rotDefault(true);cropCalc();
   if(dev){R.restored=true;R.sessCrop=false;applySettings(dev,true)}
   buildPv();setInfo();setSum();fillMeta();
   msg('');draw();lvSync()}
- catch(e){R=null;pv=null;expState();msg(T('Fehler: ')+T(String(e.message||e)))}
+ catch(e){R=null;pv=null;msg(T('Fehler: ')+T(String(e.message||e)))}
 }
 async function exp(type){if(FR.edit)frEdit(false);
  if(!R)return;if(type=='dngraw')return expRaw();if(['tif','dng','dngo','png16','tif8','dng8','dng8o','tifz','tifz8','pdf','pdf8'].includes(type))return exp16(type);const f=mkDev(),{g:G2,get:gp}=mkGet(R.aw,R.ah,pxH),c=document.createElement('canvas');c.width=G2.OW;c.height=G2.OH;
@@ -1547,7 +1705,7 @@ $('#fi').onchange=e=>e.target.files[0]&&open(e.target.files[0]);
 $('#rs').onclick=()=>{for(const[k,,,,,d]of S)$('#s_'+k).value=d;readP();CP=CP.map(()=>[[0,0],[1,1]]);pts=CP[cc];curveChanged();rotDefault();resetX()};
 const mn=$('#exm'),closeM=()=>{mn.hidden=true};
 $('#ex').onclick=e=>{e.stopPropagation();if(!mn.hidden)return closeM();mn.hidden=false;mn.style.left='0px';const o=mn.getBoundingClientRect().right-(innerWidth-8);if(o>0)mn.style.left=-o+'px'};
-mn.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;closeM();if(!R)return note('Bitte zuerst eine Datei öffnen.');exp(b.dataset.t)};
+mn.onclick=e=>{const b=e.target.closest('button');if(!b)return;closeM();if(!R)return note('Bitte zuerst eine Datei öffnen.');exp(b.dataset.t)};
 document.addEventListener('click',e=>{if(!mn.contains(e.target))closeM()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeM();setPick(false)}});
 const settingsText=full=>'[Entwicklung]\n'+S.map(([k])=>k+'='+P[k]).join('\n')+'\nkurve='+cstr(CP[0])+'\nkurve_r='+cstr(CP[1])+'\nkurve_g='+cstr(CP[2])+'\nkurve_b='+cstr(CP[3])+'\nhsl='+HSLV.join(',')+'\nlv='+LVV.map(q=>q.join(',')).join(';')+'\nlbl='+(+P.lbl||0)+'\nxf='+xfStr()+'\nhs='+hsStr()+'\nliq='+lqStr()+'\npn='+pnStr()+'\nfr='+frStr()+'\ndb='+JSON.stringify(DBO.map(o=>[o.x,o.y,o.r,o.k,o.mode,o.range,o.grp].map(v=>+(+v).toFixed(5))))+'\ngf='+JSON.stringify(GFS.map(g=>[g.on,g.mode,g.x0,g.y0,g.x1,g.y1,g.r,g.g,g.b,g.amt].map(v=>+(+v).toFixed(5))))+'\n'+(full?'rot_q='+ROT.q+'\nrot_a='+ROT.a+'\n'+['l','r','t','b'].map(k=>'crop_'+k+'='+$('#z_'+k).value).join('\n')+'\n':'');
@@ -1572,114 +1730,208 @@ function origFromTiff(buf){try{const dv=new DataView(buf),le=dv.getUint16(0)==0x
  return d?{data:d,name:nm}:null}catch(x){}return null}
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)open(f)};
 
-// ---------- Block 6: CFA-RAW-DNG, nichtdestruktiv (Sensorwerte unverändert, unkomprimiert gespeichert) ----------
-// Prinzip: Es wird eine neue DNG-Datei geschrieben. IFD0 enthält Kamera-Tags, XMP und eine JPEG-Vorschau, das SubIFD die
-// decodierten Bayer-Werte als einen unkomprimierten 16-Bit-Streifen (Compression 1). Alle übrigen Tags werden byteweise
-// aus der Quelle übernommen (gleiche Byte-Reihenfolge). DNGPrivateData (50740, Kennung „rawdev“) hält die Einstellungen.
-Object.assign(EN,{'Einpassen':'Fit','RAW':'RAW','DNG (RAW, nichtdestruktiv)':'DNG (RAW, non-destructive)','Unkomprimierte 16-Bit-Bayer-Daten + Einstellungen + Vorschau':'Uncompressed 16-bit Bayer data + settings + preview',
- 'Der RAW-DNG-Export braucht eine geöffnete DNG- oder NEF-Datei mit Bayer-RAW-Daten.':'The RAW DNG export needs an opened DNG or NEF file with Bayer RAW data.',
- 'Die geöffnete Datei ist kein DNG/NEF (JPEG, PNG: bitte Linear-DNG verwenden).':'The opened file is not a DNG/NEF (JPEG, PNG: please use Linear DNG).',
- 'In dieser Datei liegen keine Bayer-Rohdaten (Linear-/RGB-DNG).':'This file contains no Bayer raw data (linear/RGB DNG).',
- 'Entwickle Vorschau …':'Developing preview …','Prüfe die gespeicherte Datei …':'Verifying the saved file …',
+// ---------- Block 6: CFA-RAW-DNG, nichtdestruktiv (Original-Bayer-Daten bleiben Byte für Byte erhalten) ----------
+// Prinzip: Die geöffnete DNG-Datei wird unverändert übernommen. Angehängt werden nur: neue Vorschau (JPEG), ein neues IFD0
+// (Kopie der alten Tags, Verweise auf die alten Rohdaten bleiben gültig) und DNGPrivateData (Tag 50740, Kennung „bayerlab.html“)
+// mit allen Entwicklungseinstellungen. Beim erneuten Speichern wird zuerst auf die Originallänge zurückgeschnitten.
+Object.assign(EN,{'Canon CR2: Rohdaten-IFD nicht gefunden.':'Canon CR2: raw IFD not found.','Canon CR2: Rohdaten-Streifen fehlt.':'Canon CR2: raw data strip missing.','Canon CR2: Rohdaten liegen außerhalb der Datei.':'Canon CR2: raw data lies outside the file.','Canon CR2: Streifenaufteilung ungültig.':'Canon CR2: invalid strip layout.','Canon CR2: Bildgröße passt nicht zu den Daten (sRAW/mRAW werden nicht unterstützt).':'Canon CR2: image size does not match the data (sRAW/mRAW are not supported).','Canon CR2: Lossless-JPEG: ungültige Bildgröße (sRAW/mRAW werden nicht unterstützt).':'Canon CR2: Lossless JPEG: invalid image size (sRAW/mRAW are not supported).',
+'Sony ARW: Bildgröße oder Datenstreifen ungültig.':'Sony ARW: invalid image size or data strip.','Sony ARW: Rohdaten liegen außerhalb der Datei.':'Sony ARW: raw data lies outside the file.','Sony ARW 1.0 / SRF (A100 und ältere Modelle) wird nicht unterstützt.':'Sony ARW 1.0 / SRF (A100 and older models) is not supported.','Sony ARW2: Daten zu kurz für die Bildgröße.':'Sony ARW2: data too short for the image size.','Sony ARW: 12-Bit-Daten zu kurz für die Bildgröße.':'Sony ARW: 12-bit data too short for the image size.',
+'Sony ARW 6.0 (leichtgewichtiges RAW) wird nicht unterstützt. Bitte in der Kamera „Unkomprimiert“ oder „Verlustfrei komprimiert“ wählen.':'Sony ARW 6.0 (lightweight RAW) is not supported. Please choose “Uncompressed” or “Lossless compressed” in the camera.','Sony: Dateien mit mehreren Kanälen je Pixel (Pixel-Shift ARQ, verkleinerte RAW-Formate) werden nicht unterstützt.':'Sony: files with several channels per pixel (pixel-shift ARQ, reduced RAW formats) are not supported.'});
+Object.assign(EN,{'RAW':'RAW','DNG (RAW, nichtdestruktiv)':'DNG (RAW, non-destructive)','Bayer-RAW + Einstellungen + Vorschau · auch aus NEF':'Bayer RAW + settings + preview · also from NEF',
+ 'Der RAW-DNG-Export braucht eine geöffnete RAW-Datei (DNG, NEF, CR2, ARW oder CFA-TIFF).':'The RAW DNG export needs an opened RAW file (DNG, NEF, CR2, ARW or CFA TIFF).',
+ 'Die geöffnete Datei ist kein DNG/TIFF (NEF, JPEG, PNG: bitte Linear-DNG verwenden).':'The opened file is not a DNG/TIFF (NEF, JPEG, PNG: please use Linear DNG).',
+ 'In dieser DNG-Datei liegen keine Bayer-Rohdaten (Linear-/RGB-DNG).':'This DNG contains no Bayer raw data (linear/RGB DNG).',
+ 'Entwickle Vorschau …':'Developing preview …','Entwicklungseinstellungen (BayerLab-Format) aus dem DNG wiederhergestellt':'Development settings (BayerLab format) restored from the DNG','Prüfe die gespeicherte Datei …':'Verifying the saved file …',
  'Prüfung fehlgeschlagen: RAW-Daten weichen ab. Nichts gespeichert.':'Verification failed: RAW data differ. Nothing saved.',
- 'Gespeichert (Sensorwerte unverändert, unkomprimiert).':'Saved (sensor values unchanged, uncompressed).'});
-const RDV='rawdev\0',TSZ=[0,1,1,2,4,8,1,1,2,4,8,4,8];
+ 'Gespeichert (RAW-Daten unverändert).':'Saved (RAW data unchanged).'});
+const RDV='bayerlab.html\0',RDV_OLD='rawdev\0',TSZ=[0,1,1,2,4,8,1,1,2,4,8,4,8];
 function tScan(buf){if(!buf||buf.byteLength<16)return null;const dv=new DataView(buf),m=dv.getUint16(0),le=m==0x4949;if(!le&&m!=0x4D4D||dv.getUint16(2,le)!=42)return null;return{dv,le,len:buf.byteLength,u16:o=>dv.getUint16(o,le),u32:o=>dv.getUint32(o,le)}}
 function tIfd(T,o){if(!o||o+6>T.len)throw new Error('Ungültige IFD-Position.');const n=T.u16(o);if(o+2+n*12+4>T.len)throw new Error('IFD abgeschnitten.');const es=[];
  for(let i=0;i<n;i++){const e=o+2+i*12,ty=T.u16(e+2),cnt=T.u32(e+4),z=(TSZ[ty]||1)*cnt,vo=z>4?T.u32(e+8):e+8;if(vo+z>T.len)throw new Error('Tag außerhalb der Datei.');es.push({tag:T.u16(e),ty,cnt,z,vo,e})}
  return{o,es,next:T.u32(o+2+n*12)}}
 function tVals(T,I,tag){const x=I.es.find(e=>e.tag==tag);if(!x)return null;const z=TSZ[x.ty]||1,r=[];for(let i=0;i<x.cnt;i++){const p=x.vo+i*z;r.push(x.ty==3?T.u16(p):x.ty==4?T.u32(p):T.dv.getUint8(p))}return r}
-function rdvPack(set,origLen,origIfd0,priv){const s=new TextEncoder().encode(set),h=new Uint8Array(20),d=new DataView(h.buffer);h.set(bs(RDV),0);h[7]=1;d.setUint32(8,origLen,true);d.setUint32(12,origIfd0,true);d.setUint32(16,priv.length,true);return cat(h,priv,s)}
-function rdvUnpack(u){if(u.length<20)return null;for(let i=0;i<7;i++)if(u[i]!=RDV.charCodeAt(i))return null;if(u[7]!=1)return null;
- const d=new DataView(u.buffer,u.byteOffset,u.length),pl=d.getUint32(16,true);if(20+pl>u.length)return null;
- return{origLen:d.getUint32(8,true),origIfd0:d.getUint32(12,true),priv:u.slice(20,20+pl),settings:new TextDecoder().decode(u.subarray(20+pl))}}
+function rdvPack(set,origLen,origIfd0,priv){const s=new TextEncoder().encode(set),q=RDV.length,h=new Uint8Array(q+13),d=new DataView(h.buffer);h.set(bs(RDV),0);h[q]=1;d.setUint32(q+1,origLen,true);d.setUint32(q+5,origIfd0,true);d.setUint32(q+9,priv.length,true);return cat(h,priv,s)}
+function rdvUnpack(u){for(const id of[RDV,RDV_OLD]){const q=id.length;if(u.length<q+13||![...id].every((c,i)=>u[i]==c.charCodeAt(0))||u[q]!=1)continue;
+  const d=new DataView(u.buffer,u.byteOffset,u.length),pl=d.getUint32(q+9,true);if(q+13+pl>u.length)return null;
+  return{origLen:d.getUint32(q+1,true),origIfd0:d.getUint32(q+5,true),priv:u.slice(q+13,q+13+pl),settings:new TextDecoder().decode(u.subarray(q+13+pl))}}return null}
 function rdvRead(buf){try{const T=tScan(buf);if(!T)return null;const I=tIfd(T,T.u32(4)),x=I.es.find(e=>e.tag==50740);if(!x)return null;return rdvUnpack(new Uint8Array(buf,x.vo,x.z))}catch(e){return null}}
-// Tags, die bei einer Quelle mit Rohdaten in IFD0 in das Roh-SubIFD wandern
-const RAWTAGS=new Set([33421,33422,37399,50710,50711,50713,50714,50715,50716,50717,50718,50719,50720,50733,50737,50738,50780,50829,50830,50935,51008,51009,51022,51125]);
-// Aufbau-Tags des alten Datenstroms (werden neu geschrieben oder gelten nicht mehr), LinearizationTable (schon angewendet), Prüfsummen
-const STRUCT=new Set([254,255,256,257,258,259,262,266,273,277,278,279,284,317,322,323,324,325,330,338,339,513,514,529,530,531,532,34665,34853,50712,50740,50933,50972,51111,65100,65101]);
-// IFD lesen; Werte bleiben als Bytes in der Byte-Reihenfolge der Quelle
-function dRead(T,u,o){if(!o||o+2>T.len)return[];const n=T.u16(o),r=[];
- for(let i=0;i<n&&o+14+i*12<=T.len;i++){const e=o+2+i*12,ty=T.u16(e+2),cnt=T.u32(e+4),z=(ty==13?4:TSZ[ty]||0)*cnt;if(!z)continue;const vo=z>4?T.u32(e+8):e+8;if(vo+z>T.len)continue;r.push({tag:T.u16(e),ty,cnt,d:u.subarray(vo,vo+z)})}
- return r}
-const dPtr=(T,e)=>e?new DataView(e.d.buffer,e.d.byteOffset,e.d.length).getUint32(0,T.le):0;
+// ---- Neuer RAW-DNG-Export (Aufbau wie BayerLab rawdng.c): IFD0 = kleines RGB-Vorschaubild, SubIFD 1 = unverändertes CFA-Mosaik (16 Bit, unkomprimiert, ein Streifen am Dateiende),
+//      SubIFD 2 = JPEG-Vorschau, DNGPrivateData (50740) = Entwicklungseinstellungen. Die Originaldatei wird NICHT eingebettet. ----
+function rdCnt(e){const t=e[1],n=e[2][0]=='sub'?2:e[2].length;return t==5||t==10?n/2:n}
+function rdSize(e){return TSZ[e[1]]*rdCnt(e)}
+function rdPut(d,p,ty,v){for(let j=0;j<v.length;j++){
+ if(ty==1||ty==2||ty==7)d.setUint8(p+j,v[j]);else if(ty==6)d.setInt8(p+j,v[j]);
+ else if(ty==3)d.setUint16(p+j*2,v[j],true);else if(ty==8)d.setInt16(p+j*2,v[j],true);
+ else if(ty==4||ty==5)d.setUint32(p+j*4,v[j],true);else if(ty==9||ty==10)d.setInt32(p+j*4,v[j],true);
+ else if(ty==11)d.setFloat32(p+j*4,v[j],true);else if(ty==12)d.setFloat64(p+j*8,v[j],true)}}
+// ifds: {ifd0,raw,prev,exif?,gps?} je als [[Tag,Typ,Werte],…]; Platzhalter-Werte 'sub','thumb','jpg','strip','exif','gps'. Rohdaten: Uint16Array (little endian).
+function rdLayout(F){
+ const names=['ifd0','raw','prev'];if(F.exif&&F.exif.length)names.push('exif');if(F.gps&&F.gps.length)names.push('gps');
+ const L={},ph=new Set(['sub','thumb','jpg','strip','exif','gps']);
+ for(const n of names)L[n]=F[n].slice().sort((a,b)=>a[0]-b[0]);
+ for(const n of names){let last=-1;for(const e of L[n]){if(e[0]==last)throw new Error('Doppeltes Tag '+e[0]);last=e[0]}}
+ let pos=8;const ifdOff={};for(const n of names){ifdOff[n]=pos;pos+=2+12*L[n].length+4}
+ const al=()=>{if(pos&1)pos++};
+ al();const subOff=pos;pos+=8;
+ const thumbOff=(al(),pos);pos+=F.thumb.length;const jpgOff=(al(),pos);pos+=F.jpg.length;
+ const boff=new Map();
+ for(const n of names)for(const e of L[n]){if(typeof e[2][0]=='string'&&ph.has(e[2][0]))continue;if(rdSize(e)>4){al();boff.set(e,pos);pos+=rdSize(e)}}
+ pos=(pos+15)&~15;const stripOff=pos,rawN=F.W*F.H*2,total=stripOff+rawN;
+ if(total>0xFFFFFFF0)throw new Error('Das Bild ist für ein klassisches DNG zu groß.');
+ const out=new Uint8Array(total),d=new DataView(out.buffer),V={sub:subOff,thumb:thumbOff,jpg:jpgOff,strip:stripOff,exif:ifdOff.exif,gps:ifdOff.gps};
+ out.set([73,73,42,0],0);d.setUint32(4,8,true);
+ for(const n of names){let q=ifdOff[n];d.setUint16(q,L[n].length,true);q+=2;
+  for(const e of L[n]){d.setUint16(q,e[0],true);d.setUint16(q+2,e[1],true);d.setUint32(q+4,rdCnt(e),true);
+   if(typeof e[2][0]=='string'&&ph.has(e[2][0]))d.setUint32(q+8,V[e[2][0]],true);
+   else if(rdSize(e)>4){d.setUint32(q+8,boff.get(e),true);rdPut(d,boff.get(e),e[1],e[2])}
+   else rdPut(d,q+8,e[1],e[2]);
+   q+=12}
+  d.setUint32(q,0,true)}
+ d.setUint32(subOff,ifdOff.raw,true);d.setUint32(subOff+4,ifdOff.prev,true);
+ out.set(F.thumb,thumbOff);out.set(F.jpg,jpgOff);
+ new Uint16Array(out.buffer,stripOff,F.W*F.H).set(F.data);
+ return{out,stripOff,rawN}}
+async function mkSmallThumb(jpg,maxL){
+ const bmp=await createImageBitmap(new Blob([jpg],{type:'image/jpeg'})),k=Math.min(1,maxL/Math.max(bmp.width,bmp.height)),tw=Math.max(1,Math.round(bmp.width*k)),th=Math.max(1,Math.round(bmp.height*k)),c=document.createElement('canvas');
+ c.width=tw;c.height=th;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(bmp,0,0,tw,th);if(bmp.close)bmp.close();
+ const id=g.getImageData(0,0,tw,th).data,rgb=new Uint8Array(tw*th*3);for(let i=0,j=0;i<tw*th;i++){rgb[j++]=id[i*4];rgb[j++]=id[i*4+1];rgb[j++]=id[i*4+2]}
+ return{rgb,tw,th}}
+// ---- Austausch der Entwicklungseinstellungen mit BayerLab (DNGPrivateData 50740: "bayerlab\0" + Text "bayerlab-settings 1", Zeilen schluessel=wert) ----
+// Gelesen werden auch "rawdev\0" (alte BayerLab-Dateien) und die eigene Kennung RAWENTWICKELN\0 (alte Exporte dieser Anwendung). Geschrieben wird immer das BayerLab-Format;
+// was BayerLab nicht kennt (Weiß, Schwarz, negativer Dunst, Rahmen-Raster), steht in Zeilen "x_…", die BayerLab beim Lesen ignoriert.
+const ORI=[1,6,3,8];
+function devPayload(dp){
+ if(!dp||dp.length<10)return null;const u=Uint8Array.from(dp),has=p=>u.length>p.length&&[...p].every((c,i)=>u[i]==c.charCodeAt(0));
+ const mk=(n,kind)=>({kind,text:new TextDecoder().decode(u.subarray(n))});
+ if(has('bayerlab\0'))return mk(9,'bl');if(has('rawdev\0'))return mk(7,'bl');if(has(DEVTAG))return mk(DEVTAG.length,'html');return null}
+function blToHtml(t){
+ const G={},LS={heal:[],liq:[],db:[],gf:[],pnl:[],pns:[]};
+ for(const ln of t.split(/\r?\n/)){const i=ln.indexOf('=');if(i<1)continue;const k=ln.slice(0,i),v=ln.slice(i+1).trim();if(k in LS)LS[k].push(v);else G[k]=v}
+ const N=(s,d=0)=>{const x=parseFloat(s);return Number.isFinite(x)?x:d},A=s=>String(s==null?'':s).split(',').map(x=>N(x)),O={};
+ const has=k=>G[k]!==undefined;
+ for(const k of['ev','temp','tint','con','hl','sh','sat','vib'])O[k]=N(G[k]);
+ O.dh=N(G.dehaze);O.amb=N(G.ambient);O.hr=N(G.highrescue);O.sr=N(G.shadowrescue);O.clar=N(G.clarity);O.str=N(G.structure);
+ {const a=A(G.nr);O.nrl=a[0]||0;O.nrc=a[1]||0}
+ {const a=A(G.ca);O.car=a[0]||0;O.cab=a[1]||0}
+ {const a=A(G.fr);O.frp=a[0]||0;O.frg=a[1]||0}
+ {const a=A(G.vig);O.vig=a[0]||0;O.vigm=a[1]||0;O.vigf=a[2]||0;O.vigr=a[3]||0}
+ {const a=A(G.sharp);O.shp=a[0]||0}
+ {const a=A(G.lensblur);O.lba=a[0]||0;O.lbs=a[1]||0;O.lbf=a[2]||0;O.lbx=a[3]||0;O.lby=a[4]||0;O.lbg=a[5]||0}
+ const lbl=A(G.lensblur)[6]?1:0;
+ O.wh=has('white')?N(G.white):N(G.x_wh);O.bk=has('black')?N(G.black):N(G.x_bk);if(has('x_dh')&&/ 1$/.test(G.x_app||''))O.dh=N(G.x_dh); // alte Exporte (x_app 1): ungeklemmter Dunstwert steht in x_dh
+ const o=[];for(const[k]of S)o.push(k+'='+(O[k]||0));
+ o.push('lbl='+lbl);
+ { const hs=[];for(let b=0;b<8;b++){const a=A(G['hsl'+b]);for(let k=0;k<3;k++)hs.push(a[k]||0)}o.push('hsl='+hs.join(',')) }
+ { const l=[];for(let k=0;k<4;k++){const a=A(G['lv'+k]);l.push([0,1,2,3,4].map(i=>a[i]||0).join(','))}o.push('lv='+l.join(';')) }
+ for(let c=0;c<4;c++){const v=G['curve'+c];if(v&&v.includes(','))o.push((c?'kurve_'+'rgb'[c-1]:'kurve')+'='+v)}
+ o.push('xf='+(has('xf')?[0,1,2,3,4,5,6].map(i=>A(G.xf)[i]||0).join(','):'0,0,0,0,0,0,0'));
+ o.push('hs='+JSON.stringify(LS.heal.map(v=>{const a=A(v);if(a.length<11)return null;const g=i=>a[i]||0;return[g(0),g(1),g(2),g(3),g(4),g(5)|0,g(6)|0,g(7)|0,g(17)?1:0,g(8),g(9),g(10),g(11),g(12),g(13),g(14),g(15),g(16)]}).filter(Boolean)));
+ o.push('liq='+JSON.stringify(LS.liq.map(A).filter(a=>a.length==8)));
+ o.push('db='+JSON.stringify(LS.db.map(A).filter(a=>a.length==7).map(a=>[a[2],a[3],a[4],a[5],a[0],a[1],a[6]])));
+ { const gf=[0,1,2,3,4,5].map(()=>[0,0,0,0,0,0,.227,.482,.835,60]);for(const v of LS.gf){const a=A(v);if(a.length==10&&a[0]>=0&&a[0]<6)gf[a[0]]=[1,a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9]]}o.push('gf='+JSON.stringify(gf)) }
+ { const hexd=h=>{if(!h||h=='-')return'';const b=[];for(let i=0;i+1<h.length;i+=2)b.push(parseInt(h.substr(i,2),16));return new TextDecoder().decode(Uint8Array.from(b))};
+   const l=LS.pnl.map(v=>{const p=v.split(',');const a=p.slice(0,12).map(x=>N(x));
+    if(p.length>=14&&a[2]==1)return[a[0],a[1],1,a[3],a[4],a[5],a[6],a[7],a[8],a[11],a[9],a[10],hexd(p[12]),hexd(p.slice(13).join(','))];
+    return[a[0],a[1],0,0,0,.05,0,0,0,0,0,0,'Sans','']});
+   const s=LS.pns.map(v=>{const q=v.split(';'),h=q[0].split(',').map(x=>N(x));if(h.length<9)return null;
+    return[h[0],h[1],h[2],h[3],h[4],h[5],h[6],h[7],h[8],q.slice(1).map(p=>p.split(',').map(x=>N(x))).filter(p=>p.length==2)]}).filter(Boolean);
+   o.push('pn='+JSON.stringify({l,s})) }
+ { const a=A(G.frame),g=A(G.x_fr);let fr=['0,0,0,1,1,free,1',g[0]||0,g[1]||0].join(',');
+   if(has('frame')&&a.length>=4&&a[2]-a[0]>=.005&&a[3]-a[1]>=.005){let ra='free',land=1;
+    if(a.length>=6&&a[4]>0&&a[5]>0){const q=Math.max(a[4],a[5])/Math.min(a[4],a[5]);land=a[4]>=a[5]?1:0;ra=Math.abs(q-1)<.01?'1:1':Math.abs(q-4/3)<.01?'4:3':Math.abs(q-1.5)<.01?'3:2':Math.abs(q-16/9)<.01?'16:9':'free'}
+    fr=['1',a[0],a[1],a[2],a[3],ra,land,g[0]||0,g[1]||0].join(',')}
+   o.push('fr='+fr) }
+ o.push('rot_a='+N(G.angle));
+ {const c=A(G.crop);['l','r','t','b'].forEach((k,i)=>o.push('crop_'+k+'='+Math.max(0,c[i]||0)))}
+ return o.join('\n')+'\n'}
+// Zustand der Anwendung -> BayerLab-Text; dc = dcrop (um wie viele Pixel DefaultCrop enger ist als der Standardausschnitt)
+function htmlToBl(dc){
+ const F=(v,n=3)=>{v=+v;return(Number.isFinite(v)?v:0).toFixed(n)},cl=(v,a,b)=>Math.min(b,Math.max(a,+v||0)),L=['bayerlab-settings 1'],any=(...a)=>a.some(v=>+v);
+ const zc=k=>Math.max(0,+$('#z_'+k).value|0);
+ L.push('ev='+F(P.ev,4),'temp='+F(P.temp),'tint='+F(P.tint),'con='+F(P.con),'hl='+F(P.hl),'sh='+F(P.sh),'sat='+F(P.sat),'angle='+F(ROT.a),'crop='+['l','r','t','b'].map(zc).join(','),'sat_est='+F(R.sat||R.satEst||0,5));
+ for(let b=0;b<8;b++){const h=[0,1,2].map(k=>HSLV[b*3+k]);if(any(...h))L.push('hsl'+b+'='+h.map(v=>F(v)).join(','))}
+ if(any(P.nrl,P.nrc))L.push('nr='+F(P.nrl)+','+F(P.nrc));
+ if(any(P.car,P.cab))L.push('ca='+F(P.car)+','+F(P.cab));
+ if(any(P.vig,P.vigm,P.vigf,P.vigr))L.push('vig='+[P.vig,P.vigm,P.vigf,P.vigr].map(v=>F(v)).join(','));
+ if(any(XF.v,XF.h,XF.sc,XF.asp,XF.ox,XF.oy)||XF.nofill)L.push('xf='+[XF.v,XF.h,cl(XF.sc,-50,100),XF.asp,XF.ox,XF.oy].map(v=>F(v)).join(',')+','+(XF.nofill?1:0));
+ if(+P.dh)L.push('dehaze='+F(cl(P.dh,-100,100)));if(+P.wh)L.push('white='+F(cl(P.wh,-100,100)));if(+P.bk)L.push('black='+F(cl(P.bk,-100,100)));
+ if(any(P.amb))L.push('ambient='+F(P.amb));if(any(P.hr))L.push('highrescue='+F(P.hr));if(any(P.sr))L.push('shadowrescue='+F(P.sr));
+ if(any(P.lba,P.lbs,P.lbf,P.lbx,P.lby,P.lbg,P.lbl))L.push('lensblur='+[P.lba,P.lbs,P.lbf,P.lbx,P.lby,P.lbg].map(v=>F(v)).join(',')+','+(+P.lbl>=.5?1:0));
+ if(any(P.vib))L.push('vib='+F(P.vib));if(any(P.clar))L.push('clarity='+F(P.clar));if(any(P.str))L.push('structure='+F(P.str));
+ if(any(P.frp,P.frg))L.push('fr='+F(P.frp)+','+F(P.frg));
+ if(any(P.shp))L.push('sharp='+F(cl(P.shp,0,150))+',0.000,0.000');
+ for(let k=0;k<4;k++){const q=LVV[k];if(any(...q))L.push('lv'+k+'='+F(q[0])+','+F(q[1])+','+F(q[2],4)+','+F(q[3])+','+F(q[4]))}
+ for(const s of HS.slice(0,100))L.push('heal='+[F(s.x0,2),F(s.y0,2),F(s.x1,2),F(s.y1,2),F(s.r,2),s.dx|0,s.dy|0,s.grp|0,F(s.d[0],6),F(s.d[1],6),F(s.d[2],6),F(s.g[0][0],7),F(s.g[0][1],7),F(s.g[1][0],7),F(s.g[1][1],7),F(s.g[2][0],7),F(s.g[2][1],7),s.clone?1:0].join(','));
+ for(const o of LQ.slice(0,1500))L.push('liq='+[o.mode|0,F(o.x,6),F(o.y,6),F(o.a,6),F(o.b,6),F(o.r,6),F(o.k,4),o.grp|0].join(','));
+ for(const o of DBO.slice(0,2000))L.push('db='+[o.mode|0,o.range|0,F(o.x,6),F(o.y,6),F(o.r,6),F(o.k,5),o.grp|0].join(','));
+ GFS.forEach((g,i)=>{if(g.on)L.push('gf='+[i,g.mode|0,F(g.x0,6),F(g.y0,6),F(g.x1,6),F(g.y1,6),F(g.r,5),F(g.g,5),F(g.b,5),F(g.amt)].join(','))});
+ const hexe=s=>s?[...new TextEncoder().encode(s)].map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(''):'-';
+ PNL.slice(0,24).forEach(l=>{if(l.kind==1)L.push('pnl='+[l.vis?1:0,F(l.op,2),1,F(l.x,6),F(l.y,6),F(l.size,6),F(l.r,5),F(l.g,5),F(l.b,5),l.bold?1:0,l.italic?1:0,F(l.angle,2)].join(',')+','+hexe(l.font)+','+hexe(l.text));else L.push('pnl='+(l.vis?1:0)+','+F(l.op,2))});
+ PNS.slice(0,2000).forEach(k=>{if(k.pts.length)L.push('pns='+[k.layer|0,k.erase?1:0,k.tip|0,F(k.r,5),F(k.g,5),F(k.b,5),F(k.size,6),F(k.hard,4),F(k.op,4)].join(',')+k.pts.map(p=>';'+F(p[0],5)+','+F(p[1],5)).join(''))});
+ if(dc&&dc.some(v=>v))L.push('dcrop='+dc.join(','));
+ if(FR.on){const r=FR.ratio,q=r=='1:1'?[1,1]:r=='4:3'?[4,3]:r=='3:2'?[3,2]:r=='16:9'?[16,9]:null;
+  L.push('frame='+[F(FR.x0,5),F(FR.y0,5),F(FR.x1,5),F(FR.y1,5)].join(',')+(q?','+(FR.land?q:[q[1],q[0]]).join(','):''))}
+ for(let c=0;c<4;c++){let p=CP[c];if(!p||p.length<2)p=[[0,0],[1,1]];L.push('curve'+c+'='+p.map(q=>F(q[0],5)+','+F(q[1],5)).join(';'))}
+ L.push('x_app=RAWENTWICKELN 2','x_fr='+(FR.guide|0)+','+(FR.spv|0));
+ if(R.satAuto)L.push('x_sat_auto=1');if(R.autoWB)L.push('x_wb_auto=1');
+ return L.join('\n')+'\n'}
 async function buildRawDng(){
- if(!(R&&R.cfa&&R.orig&&R.orig.buf))throw new Error('Der RAW-DNG-Export braucht eine geöffnete DNG- oder NEF-Datei mit Bayer-RAW-Daten.');
- const src=R.orig.buf,T0=tScan(src);if(!T0)throw new Error('Die geöffnete Datei ist kein DNG/NEF (JPEG, PNG: bitte Linear-DNG verwenden).');
- // Frühere „angehängte“ Exporte: auf das Original zurückschneiden
- const pr=rdvRead(src);let u=new Uint8Array(src),o0=T0.u32(4);
- if(pr&&pr.origLen>=16&&pr.origLen<=u.length&&pr.origIfd0>=8&&pr.origIfd0<pr.origLen){u=u.slice(0,pr.origLen);o0=pr.origIfd0}
- const T={...T0,len:u.length},le=T.le,W=R.W,H=R.H;
- const I0=dRead(T,u,o0),find=(l,t)=>l.find(e=>e.tag==t);
- // Roh-IFD suchen (CFA, passende Maße) – in IFD0, SubIFDs oder Folge-IFDs
- let raw=null,rawIs0=false;const seen=new Set();
- const walk=o=>{while(o&&!seen.has(o)&&o+2<=T.len){seen.add(o);const l=dRead(T,u,o),num=t=>{const e=find(l,t);if(!e)return 0;const d=new DataView(e.d.buffer,e.d.byteOffset,e.d.length);return e.ty==3?d.getUint16(0,le):e.ty==1?d.getUint8(0):d.getUint32(0,le)};
-  if(!raw&&num(262)==32803&&num(256)==W&&num(257)==H){raw=l;rawIs0=o==o0}
-  const s=find(l,330);if(s){const d=new DataView(s.d.buffer,s.d.byteOffset,s.d.length);for(let i=0;i<s.cnt;i++)walk(d.getUint32(i*4,le))}
-  o=o+6+T.u16(o)*12<=T.len?T.u32(o+2+T.u16(o)*12):0}};
- walk(o0);
- if(!raw||R.data.length!=W*H)throw new Error('In dieser Datei liegen keine Bayer-Rohdaten (Linear-/RGB-DNG).');
+ if(!R)throw new Error('Der RAW-DNG-Export braucht eine geöffnete RAW-Datei (NEF, CR2, ARW oder CFA-DNG/-TIFF).');
+ if(!R.cfa||!R.data||R.spp!=1)throw new Error('Dieses Bild enthält keine Bayer-Sensorwerte (JPEG, PNG, Linear-/RGB-DNG). Der RAW-DNG-Export geht nur mit NEF, CR2, ARW oder CFA-DNG/-TIFF; für entwickelte Bilder bitte „DNG Linear“ verwenden.');
+ if(new Uint8Array(new Uint16Array([1]).buffer)[0]!==1)throw new Error('Big-Endian-System wird nicht unterstützt.');
+ const pat=R.pat;if(!pat||pat.length!=4||[...pat].sort().join('')!='0112'||!((pat[0]==1&&pat[3]==1)||(pat[1]==1&&pat[2]==1)))throw new Error('Dieses Farbfilter-Muster wird nicht unterstützt.');
+ if(!R.cmx||R.cmx.length<9)throw new Error('Keine Farbmatrix verfügbar.');
+ const W=R.W,H=R.H,A=R.actA||[0,0,H,W],b=R.base;
+ if(R.data.length!=W*H)throw new Error('Rohdaten haben unerwartete Größe.');
  msg(T_('Entwickle Vorschau …'));await tick();
- const parts=await dev16(1,true),pv=await mkPrev(parts.thumb,false,R.ori||1);parts.length=0;
+ const ori=ORI[ROT.q&3],parts=await dev16(1,true),pv=await mkPrev(parts.thumb,false,ori);parts.length=0;
  if(!pv)throw new Error('Vorschau konnte nicht erzeugt werden.');
- const mk=(tag,ty,v)=>{const rt=ty==5||ty==10,z=TSZ[ty],b=new Uint8Array(z*v.length),d=new DataView(b.buffer);
-  v.forEach((x,i)=>{if(ty==1||ty==2||ty==7)b[i]=x;else if(ty==3)d.setUint16(i*2,x,le);else if(ty==4)d.setUint32(i*4,x,le);});
-  if(rt){const c=new Uint8Array(4*v.length),q=new DataView(c.buffer);v.forEach((x,i)=>q.setInt32(i*4,x,le));return{tag,ty,cnt:v.length/2,d:c}}
-  return{tag,ty,cnt:v.length,d:b}};
- // Sensordaten: decodiertes Uint16Array, unkomprimiert
- const strip=new Uint8Array(W*H*2),sd=new DataView(strip.buffer);for(let i=0;i<R.data.length;i++)sd.setUint16(i*2,R.data[i],le);
- const rawE=raw.filter(e=>!STRUCT.has(e.tag)&&(!rawIs0||RAWTAGS.has(e.tag)));
- const ifd0=I0.filter(e=>!STRUCT.has(e.tag)&&!(rawIs0&&RAWTAGS.has(e.tag)));
- const has=t=>!!(find(rawE,t)||find(ifd0,t)),add=(l,t,ty,v)=>{if(!has(t))l.push(mk(t,ty,v))};
- add(rawE,33421,3,[2,2]);add(rawE,33422,1,R.pat);
- // Schwarz-/Weißpegel: vorhandene DNG-Werte gelten für die decodierten (linearisierten) Werte, fehlende werden ergänzt
- const addedWL=!has(50717)||!!(pr&&pr.origLen==0&&pr.origIfd0==1);
- add(rawE,50717,4,[R.wl]);
- if(!has(50714)){const b=R.bl.map(v=>Math.round(v)),eq=b.every(v=>v==b[0]);if(!eq)add(rawE,50713,3,[2,2]);rawE.push(mk(50714,4,eq?[b[0]]:b))}
- // Quelle ohne DNG-Tags (NEF): Pflichtangaben ergänzen
- if(!has(50706)){
-  const B=R.base;if(!has(50829)&&!has(50719)&&(B.l||B.t||B.aw!=W||B.ah!=H))rawE.push(mk(50829,4,[B.t,B.l,B.t+B.ah,B.l+B.aw]));
-  add(ifd0,50706,1,[1,4,0,0]);add(ifd0,50707,1,[1,1,0,0]);
-  const model=((/NIKON/i.test(R.cam)?'Nikon ':'')+(R.md||R.cam||'Unknown').replace(/^NIKON\s*/i,'')).trim();
-  add(ifd0,50708,2,asc(model));
-  if(!has(50721)&&!has(50722)){add(ifd0,50721,10,(NKM[R.prof]||NKM.D700).flatMap(v=>[v,10000]));add(ifd0,50778,3,[21])}
-  if(!has(50728)&&!has(50729))add(ifd0,50728,5,rat([R.wb[1]/R.wb[0],1,R.wb[1]/R.wb[2]]));
- }
- if(!has(274))ifd0.push(mk(274,3,[R.ori||1]));
- // Schreiben
- const A=[];let pos=8;
- const put=b=>{if(pos&1){A.push(new Uint8Array(1));pos++}const o=pos;A.push(b);pos+=b.length;return o};
- // IFD-Tabelle steht vor ihren Werten; set() trägt Verweise nach, deren Ziel erst später geschrieben wird
- const wIfd=list=>{list.sort((a,b)=>a.tag-b.tag);const b=new Uint8Array(2+list.length*12+4),dv=new DataView(b.buffer),o=put(b);dv.setUint16(0,list.length,le);
-  list.forEach((e,i)=>{const p=2+i*12;dv.setUint16(p,e.tag,le);dv.setUint16(p+2,e.ty,le);dv.setUint32(p+4,e.cnt,le);if(e.d.length>4)dv.setUint32(p+8,put(e.d),le);else b.set(e.d,p+8)});
-  return{o,set:(tag,v)=>dv.setUint32(10+list.findIndex(e=>e.tag==tag)*12,v,le)}};
- // Exif/GPS/Interop samt Werten umkopieren
- const copyIfd=(o,depth)=>{const l=dRead(T,u,o).filter(e=>e.tag!=40965);const x=find(dRead(T,u,o),40965);if(x&&depth<2){const n=copyIfd(dPtr(T,x),depth+1);if(n)l.push(mk(40965,4,[n]))}return l.length?wIfd(l).o:0};
- // IFD0 zuerst (Offset 8): ChromeOS (piex) erkennt DNG nur an Tags in den ersten 1024 Bytes
- const exO=dPtr(T,find(I0,34665)),gpsO=dPtr(T,find(I0,34853)),hasEx=dRead(T,u,exO).length>0,hasGps=dRead(T,u,gpsO).length>0;
- const p0=find(I0,50740),priv=pr?pr.priv:p0?p0.d:new Uint8Array(0);
- ifd0.push(mk(254,4,[1]),mk(256,4,[pv.w]),mk(257,4,[pv.h]),mk(258,3,[8,8,8]),mk(259,3,[7]),mk(262,3,[6]),mk(273,4,[0]),mk(277,3,[3]),mk(278,4,[pv.h]),mk(279,4,[pv.bytes.length]),mk(284,3,[1]),mk(530,3,pv.ss),mk(531,3,[1]),mk(330,4,[0]));
- if(hasEx)ifd0.push(mk(34665,4,[0]));if(hasGps)ifd0.push(mk(34853,4,[0]));
- // origLen 0 = eigenständige Datei; origIfd0 1 = WhiteLevel stammt aus dem Decoder (Sättigung beim Öffnen weiter erkennen)
- ifd0.push(mk(50740,1,rdvPack(settingsText(true),0,addedWL?1:0,priv)));
- const d0=wIfd(ifd0);
- if(hasEx)d0.set(34665,copyIfd(exO,0));if(hasGps)d0.set(34853,copyIfd(gpsO,1));
- rawE.push(mk(254,4,[0]),mk(256,4,[W]),mk(257,4,[H]),mk(258,3,[16]),mk(259,3,[1]),mk(262,3,[32803]),mk(273,4,[0]),mk(277,3,[1]),mk(278,4,[H]),mk(279,4,[strip.length]),mk(284,3,[1]));
- const dr=wIfd(rawE);d0.set(330,dr.o);
- d0.set(273,put(pv.bytes));dr.set(273,put(strip));
- const n0=d0.o;
- if(pos>4294000000)throw new Error('Datei zu groß.');
- const out=new Uint8Array(pos);out.set(le?[73,73]:[77,77]);const hd=new DataView(out.buffer);hd.setUint16(2,42,le);hd.setUint32(4,n0,le);
- let q=8;for(const a of A){out.set(a,q);q+=a.length}
- // ---- Prüfung vor dem Speichern: Datei lesbar, Sensordaten und Pegel identisch ----
+ const th=await mkSmallThumb(pv.bytes,256);
+ const asc0=s=>asc(s),mk=(R.mk||'').trim(),md=(R.md||'').trim();
+ // ---- Aufnahmedaten (Exif/GPS/XMP/IPTC) aus der geöffneten Datei, Bildmaße = Standardausschnitt ----
+ // DefaultCrop: gerade Pixel der ActiveArea (wie BayerLab); was dadurch enger ist als der Standardausschnitt, steht als dcrop in den Einstellungen
+ const Aw=A[3]-A[1],Ah=A[2]-A[0],cx0=b.l-A[1],cy0=b.t-A[0];let cx=cx0,cy=cy0,cw=b.aw,ch=b.ah,dc=[0,0,0,0];
+ {const ex=(cx0+1)&~1,ey=(cy0+1)&~1,ex1=(cx0+b.aw)&~1,ey1=(cy0+b.ah)&~1;
+  if(ex1-ex>=16&&ey1-ey>=16&&((cx0|cy0|(cx0+b.aw)|(cy0+b.ah))&1)){cx=ex;cy=ey;cw=ex1-ex;ch=ey1-ey;dc=[ex-cx0,cx0+b.aw-ex1,ey-cy0,cy0+b.ah-ey1]}}
+ const cropOk=!(cx==0&&cy==0&&cw==Aw&&ch==Ah);if(!cropOk)dc=[0,0,0,0];
+ const blText=htmlToBl(dc),M=metaOut(true,b.aw,b.ah),E0=[];
+ const rat=(a,den=1000000)=>a.flatMap(v=>[Math.round(v*den),den]);
+ E0.push([254,4,[1]],[256,4,[th.tw]],[257,4,[th.th]],[258,3,[8,8,8]],[259,3,[1]],[262,3,[2]],[273,4,['thumb']],[274,3,[ori]],[277,3,[3]],[278,4,[th.th]],[279,4,[th.tw*th.th*3]],[284,3,[1]],
+  [305,2,asc('RAW entwickeln')],[330,4,['sub']],[50706,1,[1,4,0,0]],[50707,1,R.opc?[1,3,0,0]:[1,1,0,0]],[50708,2,asc(R.cam||'RAW entwickeln')],
+  [50721,10,rat(R.cmx)],[50778,3,[R.cmIll>=17&&R.cmIll<=24?R.cmIll:21]],[50740,1,Array.from(new TextEncoder().encode('bayerlab\0'+blText))],[50741,3,[1]]);
+ if(!R.autoWB)E0.push([50728,5,rat([1/R.wb[0],1,1/R.wb[2]])]);
+ mergeE(E0,M.ifd0.filter(e=>![254,256,257,258,259,262,273,274,277,278,279,284,330,305,50740].includes(e[0])||false));
+ if(mk&&!E0.some(e=>e[0]==271))E0.push([271,2,asc(mk)]);if(md&&!E0.some(e=>e[0]==272))E0.push([272,2,asc(md)]);
+ if(M.xmp)mergeE(E0,[[700,1,M.xmp]]);if(M.iptc)mergeE(E0,[[33723,7,M.iptc]]);
+ const exif=M.exif.slice(),gps=M.gps.slice();
+ try{const T0=R.orig&&R.orig.buf&&tScan(R.orig.buf);if(T0){const I0=tIfd(T0,T0.u32(4)),x=I0.es.find(e=>e.tag==34665);
+   if(x&&!exif.some(e=>e[0]==37500)){const J=tIfd(T0,T0.u32(x.e+8)),mn=J.es.find(e=>e.tag==37500);if(mn&&mn.z<4e6)exif.push([37500,7,srcData(T0,mn)])}}}catch(e){}
+ if(exif.length)E0.push([34665,4,['exif']]);if(gps.length)E0.push([34853,4,['gps']]);
+ // ---- SubIFD 1: Sensorwerte ----
+ const bl=Array.from({length:4},(_,i)=>{const v=+R.bl[i];return v>=0?v:0}),allInt=bl.every(v=>Math.abs(v-Math.round(v))<1e-4&&v<=65535);
+ const ER=[[254,4,[0]],[256,4,[W]],[257,4,[H]],[258,3,[16]],[259,3,[1]],[262,3,[32803]],[273,4,['strip']],[277,3,[1]],[278,4,[H]],[279,4,[W*H*2]],[284,3,[1]],
+  [33421,3,[2,2]],[33422,1,Array.from(pat)],[50710,1,[0,1,2]],[50711,3,[1]],[50713,3,[2,2]],[50714,allInt?3:5,allInt?bl.map(Math.round):rat(bl,100)],
+  [50717,4,[Math.max(1,Math.round(R.wl))]],[50829,4,A]];
+ if(cropOk)ER.push([50719,4,[cx,cy]],[50720,4,[cw,ch]]);
+ if(R.opc)ER.push([51009,7,Uint8Array.from(R.opc)]);
+ // ---- SubIFD 2: JPEG-Vorschau ----
+ const EP=[[254,4,[1]],[256,4,[pv.w]],[257,4,[pv.h]],[258,3,[8,8,8]],[259,3,[7]],[262,3,[6]],[273,4,['jpg']],[277,3,[3]],[278,4,[pv.h]],[279,4,[pv.bytes.length]],[284,3,[1]],
+  [530,3,pv.ss],[531,3,[1]],[532,5,[0,1,255,1,128,1,255,1,128,1,255,1]],[50970,4,[2]]];
+ EP[EP.length-1][1]=4;
+ msg(T_('Schreibe Datei …'));await tick();
+ const{out,stripOff}=rdLayout({ifd0:E0,raw:ER,prev:EP,exif,gps,thumb:th.rgb,jpg:pv.bytes,data:R.data,W,H});
+ // ---- Prüfung vor dem Speichern: Struktur, Sensorwerte, Einstellungen ----
  msg(T_('Prüfe die gespeicherte Datei …'));await tick();
- const fail=()=>{throw new Error('Prüfung fehlgeschlagen: RAW-Daten weichen ab. Nichts gespeichert.')};
- if(!rdvRead(out.buffer)||n0!=8)fail();
+ const bad=m=>new Error('Prüfung fehlgeschlagen: '+m+' Nichts gespeichert.');
  const L=await load(out.buffer.slice(0));
- if(!L.cfa||L.W!=W||L.H!=H||L.data.length!=R.data.length||L.wl!=R.wl||L.bl.some((v,i)=>Math.abs(v-R.bl[i])>.5)||L.pat.join()!=R.pat.join())fail();
- for(let i=0;i<R.data.length;i++)if(L.data[i]!==R.data[i])fail();
- return out;
-}
+ if(!L.cfa)throw bad('Kein CFA-RAW erkannt.');if(L.W!=W||L.H!=H||L.data.length!=R.data.length)throw bad('Rohdaten-Größe weicht ab ('+L.W+'×'+L.H+' statt '+W+'×'+H+').');
+ for(let i=0;i<R.data.length;i++)if(L.data[i]!==R.data[i])throw bad('RAW-Daten weichen ab.');
+ if(L.devRaw!==blText||L.devKind!='bl')throw bad('Einstellungen weichen ab.');
+ if(L.aw!=R.base.aw||L.ah!=R.base.ah||L.left!=R.base.l||L.top!=R.base.t||L.wl!=R.wl||L.pat.join()!=R.pat.join()||L.bl.some((v,i)=>!(Math.abs(v-R.bl[i])<.006)))throw bad('Kameradaten weichen ab.');
+ return out}
+const SWU={3:2,8:2,4:4,9:4,11:4,13:4,5:4,10:4,12:8};
+function srcData(T,x){const u=new Uint8Array(T.dv.buffer,T.dv.byteOffset+x.vo,x.z).slice();if(!T.le){const n=SWU[x.ty];if(n)for(let i=0;i+n<=u.length;i+=n)u.subarray(i,i+n).reverse()}return u}
+function srcIfdOff(T,x){return T.u32(x.e+8)}
 const T_=s=>typeof T=='function'?T(s):s;
 // Atomares Speichern: Mit der Dateiauswahl (File System Access API) wird erst in eine Zwischendatei geschrieben und beim Schließen ersetzt – die Zieldatei ist nie halb geschrieben. Sonst: Download.
 async function saveAtomic(bytes,fname){
@@ -1687,16 +1939,16 @@ async function saveAtomic(bytes,fname){
   if(h){const w=await h.createWritable();try{await w.write(bytes);await w.close();return'picker'}catch(e){try{await w.abort()}catch(x){}throw e}}}
  save(new Blob([bytes],{type:'image/x-adobe-dng'}),fname);return'download'}
 async function expRaw(){if(FR.edit)frEdit(false);
- try{const out=await buildRawDng(),own=(rdvRead(R.orig.buf)||{}).origLen===0,fn=own&&/\.dng$/i.test(R.orig.name||'')?R.orig.name:name+'_unkomprimiert.dng',r=await saveAtomic(out,fn);
-  msg('');if(r!='abort')note(T('Gespeichert (Sensorwerte unverändert, unkomprimiert).'))}
- catch(e){msg(T('Fehler beim Export: ')+T(String(e.message||e)));setTimeout(()=>msg(''),8000)}}
+ try{const out=await buildRawDng(),fn=/\.dng$/i.test(R.orig&&R.orig.name||'')?R.orig.name:name+'.dng',r=await saveAtomic(out,fn);
+  msg('');if(r!='abort')note(T(R.cmFallback?'Gespeichert (RAW-Daten unverändert). Hinweis: Kameramodell unbekannt, Standard-Farbmatrix verwendet.':'Gespeichert (RAW-Daten unverändert).'))}
+ catch(e){msg(T('Fehler beim Export: ')+T(String(e.message||e)));setTimeout(()=>msg(''),9000)}}
 // ---------- Sprache anwenden ----------
 function trDom(){
  const skip=new Set(['SCRIPT','STYLE','SELECT']),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{for(let e=n.parentNode;e&&e!==document.body;e=e.parentNode){if(skip.has(e.nodeName)||['msg','info','sum','mdb'].includes(e.id))return NodeFilter.FILTER_REJECT}return NodeFilter.FILTER_ACCEPT}});
  let n;while(n=w.nextNode()){if(n.__d===undefined)n.__d=n.nodeValue;const k=n.__d.trim();if(k){const v=T(k);n.nodeValue=n.__d.replace(k,()=>v)}}
  document.querySelectorAll('[title],[placeholder]').forEach(e=>{for(const a of['title','placeholder']){if(!e.hasAttribute(a))continue;const q='__d_'+a;if(e[q]===undefined)e[q]=e.getAttribute(a);e.setAttribute(a,T(e[q]))}})}
 function applyLang(){
- document.documentElement.lang=LANG;$('#zfit').textContent=T('Einpassen');document.title=T('RAW entwickeln');$('#lang').value=LANG;trDom();msg(lastMsg);
+ document.documentElement.lang=LANG;document.title=T('RAW entwickeln');$('#lang').value=LANG;trDom();msg(lastMsg);
  if(R){setInfo();setSum();fillMeta()}else $('#mdb').textContent=T('Keine Datei geladen.')}
 $('#lang').onchange=e=>{LANG=e.target.value=='en'?'en':'de';try{localStorage.setItem('lang',LANG)}catch(x){}applyLang()};
 // ---------- Block 1: HSL und Tonwertkorrektur (Bedienung) ----------
@@ -1978,7 +2230,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&TOOL=='frame'&&!/INPU
 frUI();
 // ---------- Block 4a: Reparieren und Stempel (heal.c) ----------
 Object.assign(EN,{'Reparieren / Stempel':'Heal / Clone','Reparieren-Pinsel':'Heal brush','Stempel-Pinsel':'Clone brush','Pinselgröße':'Brush size','Rückgängig':'Undo','Alle entfernen':'Remove all','Reparieren':'Heal','Stempel':'Clone','Zuerst Quelle setzen: Strg+Klick auf die Stelle, die kopiert werden soll.':'First set the source: Ctrl+click the spot to copy.','Quelle gesetzt. Jetzt dorthin malen, wohin kopiert werden soll.':'Source set. Now paint where it should be copied to.','Nichts passend gefunden oder voll.':'No suitable source found, or limit reached.'});
-$('aside').insertAdjacentHTML('beforeend','<details id="hld" class="xd"><summary class="wbh">Reparieren / Stempel</summary><div class="crow"><button id="hlt" style="flex:1">Reparieren-Pinsel</button><button id="hlst" style="flex:1">Stempel-Pinsel</button></div><label class="r"><span>Pinselgröße<b><i id="hlso">24</i></b></span><input type="range" id="hls" min="4" max="120" step="1" value="24"></label><div class="crow"><button id="hlu" style="flex:1">Reparieren: Rückgängig</button><button id="hlc" style="flex:1">Alle entfernen</button></div><div class="crow"><button id="hsu" style="flex:1">Stempel: Rückgängig</button><button id="hsc" style="flex:1">Alle entfernen</button></div><div class="lvh" id="hli"></div></details>');
+$('aside').insertAdjacentHTML('beforeend','<details id="hld" class="xd"><summary class="wbh">Reparieren / Stempel</summary><div class="crow"><button id="hlt" style="flex:1">Reparieren-Pinsel</button><button id="hlst" style="flex:1">Stempel-Pinsel</button></div><div class="crow"><button id="hlsrc" style="flex:1">Stempel-Quelle setzen</button></div><label class="r"><span>Pinselgröße<b><i id="hlso">24</i></b></span><input type="range" id="hls" min="4" max="120" step="1" value="24"></label><div class="crow"><button id="hlu" style="flex:1">Reparieren: Rückgängig</button><button id="hlc" style="flex:1">Alle entfernen</button></div><div class="crow"><button id="hsu" style="flex:1">Stempel: Rückgängig</button><button id="hsc" style="flex:1">Alle entfernen</button></div><div class="lvh" id="hli"></div></details>');
 $('#hls').oninput=()=>{$('#hlso').textContent=$('#hls').value;ovDraw()};
 let HDR=null,SHAS=false,SOFF=false,SX=0,SY=0,SDX=0,SDY=0,HOV=null;
 function hlInfo(){const cnt=k=>{const g=new Set();let n=0;for(const s of HS)if(s.clone==k){g.add(s.grp);n++}return[g.size,n]};
@@ -1987,7 +2239,10 @@ function hlChanged(){healPv();hlInfo();if(zm.on){HDIRTY=true;HDR_R=R;zoomRender(
 function hlUndo(kind){if(!HS.length)return;let g=-1,cl=0;for(let i=HS.length-1;i>=0;i--)if(kind<0||HS[i].clone==kind){g=HS[i].grp;cl=HS[i].clone;break}
  if(g<0)return;HS=HS.filter(s=>!(s.grp==g&&s.clone==cl));HS.forEach(s=>{if(s.grp>g)s.grp--});HNG=HS.reduce((m,s)=>Math.max(m,s.grp+1),0);hRecalc();hlChanged()}
 function hlClear(cl){if(!HS.length)return;HS=HS.filter(s=>s.clone!=cl);const m=new Map();let n=0;for(const s of HS){const k=s.clone+'_'+s.grp;if(!m.has(k))m.set(k,m.size)}HNG=HS.reduce((q,s)=>Math.max(q,s.grp+1),0);hRecalc();hlChanged()}
-$('#hlt').onclick=()=>setTool(TOOL=='heal'?null:'heal');$('#hlst').onclick=()=>{setTool(TOOL=='stamp'?null:'stamp');if(TOOL=='stamp')note(T(SHAS?'Quelle gesetzt. Jetzt dorthin malen, wohin kopiert werden soll.':'Zuerst Quelle setzen: Strg+Klick auf die Stelle, die kopiert werden soll.'))};
+$('#hlt').onclick=()=>setTool(TOOL=='heal'?null:'heal');$('#hlst').onclick=()=>{setTool(TOOL=='stamp'?null:'stamp');if(TOOL=='stamp')note(T(SHAS?'Quelle gesetzt. Jetzt dorthin malen, wohin kopiert werden soll.':'Zuerst auf die Stelle tippen, die kopiert werden soll (Quelle). Danach dorthin malen.'))};
+var SRCMODE=false;function srcMode(v){SRCMODE=v;$('#hlsrc').classList.toggle('on',v)}
+$('#hlsrc').onclick=()=>{if(TOOL!='stamp')setTool('stamp');srcMode(!SRCMODE);if(SRCMODE)note(T('Auf die Stelle tippen, die kopiert werden soll.'))};
+Object.assign(EN,{'Stempel-Quelle setzen':'Set clone source','Zuerst auf die Stelle tippen, die kopiert werden soll (Quelle). Danach dorthin malen.':'First tap the spot to copy from (source). Then paint where it should go.','Auf die Stelle tippen, die kopiert werden soll.':'Tap the spot to copy from.'});
 $('#hlu').onclick=()=>hlUndo(0);$('#hsu').onclick=()=>hlUndo(1);$('#hlc').onclick=()=>hlClear(0);$('#hsc').onclick=()=>hlClear(1);
 // Abbildung Bildschirm (Vorschaupixel) <-> Sensor (absolute Koordinaten)
 function gmNew(){const g=geo(R.aw,R.ah);return{g,m:mkGet(R.aw,R.ah,()=>{}).map,f:g.OW/pw}}
@@ -2003,8 +2258,7 @@ function hlDraw(g,s){const r=$('#cv').getBoundingClientRect(),rad=(+$('#hls').va
    if(q){const x=q[0],y=q[1],k=7*s;g.lineWidth=2*s;g.strokeStyle='#000';g.beginPath();g.moveTo(x-k,y);g.lineTo(x+k,y);g.moveTo(x,y-k);g.lineTo(x,y+k);g.stroke();g.lineWidth=1*s;g.strokeStyle='#4af';g.stroke();g.beginPath();g.arc(x,y,rad,0,7);g.stroke()}}catch(e){}}}
 {const cv=$('#cv');
  cv.addEventListener('pointerdown',e=>{if(!(TOOL=='heal'||TOOL=='stamp')||!R||!pv||e.button>0)return;const n=nrm(e);
-  if(TOOL=='stamp'&&(e.ctrlKey||e.metaKey)){const a=c2s(n.cx/n.r.width*pw,n.cy/n.r.height*ph,gmNew());SX=a[0];SY=a[1];SHAS=true;SOFF=false;HDR=null;ovDraw();return}
-  if(TOOL=='stamp'&&!SHAS){note(T('Zuerst Quelle setzen: Strg+Klick auf die Stelle, die kopiert werden soll.'));return}
+  if(TOOL=='stamp'&&(e.ctrlKey||e.metaKey||SRCMODE||!SHAS)){const a=c2s(n.cx/n.r.width*pw,n.cy/n.r.height*ph,gmNew());SX=a[0];SY=a[1];SHAS=true;SOFF=false;HDR=null;srcMode(false);ovDraw();return}
   HDR={pts:[[n.cx,n.cy]],last:[n.cx,n.cy]};HOV=[n.cx,n.cy];ovDraw()});
  cv.addEventListener('pointermove',e=>{if(!(TOOL=='heal'||TOOL=='stamp')||!R||!pv)return;const n=nrm(e);HOV=[n.cx,n.cy];
   if(HDR&&Math.hypot(n.cx-HDR.last[0],n.cy-HDR.last[1])>=3){HDR.pts.push([n.cx,n.cy]);HDR.last=[n.cx,n.cy]}ovDraw()});
@@ -2040,8 +2294,7 @@ function hlCommit(pts,rad){const np=pts.length/2;let added=0;
  if(TOOL=='stamp'){if(!SOFF){SDX=Math.round(SX-pts[0]);SDY=Math.round(SY-pts[1]);SOFF=true}added=healClone(pts,np,rad,SDX,SDY)}else added=healStroke(pts,np,rad);
  if(added>0)hlChanged();else{note(T('Nichts passend gefunden oder voll.'));zhDraw();ovDraw()}}
 function zhDown(e){const r=zv.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top;
- if(TOOL=='stamp'&&(e.ctrlKey||e.metaKey)){const a=zc2s(cx,cy,zmap());SX=a[0];SY=a[1];SHAS=true;SOFF=false;ZH=null;zhDraw();return}
- if(TOOL=='stamp'&&!SHAS){note(T('Zuerst Quelle setzen: Strg+Klick auf die Stelle, die kopiert werden soll.'));return}
+ if(TOOL=='stamp'&&(e.ctrlKey||e.metaKey||SRCMODE||!SHAS)){const a=zc2s(cx,cy,zmap());SX=a[0];SY=a[1];SHAS=true;SOFF=false;ZH=null;srcMode(false);zhDraw();return}
  ZH={pts:[[cx,cy]],last:[cx,cy]};ZHOV=[cx,cy];zv.setPointerCapture(e.pointerId);zhDraw()}
 function zhMove(e){const r=zv.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top;ZHOV=[cx,cy];
  if(ZH&&Math.hypot(cx-ZH.last[0],cy-ZH.last[1])>=3){ZH.pts.push([cx,cy]);ZH.last=[cx,cy]}zhDraw()}
