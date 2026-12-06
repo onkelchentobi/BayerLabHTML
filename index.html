@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAW entwickeln</title>
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BayerLabHTML</title>
 <style>
 :root{--bg:#161616;--bg2:#222;--fg:#e8e8e8;--mu:#999}
 *{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif}
@@ -67,7 +67,7 @@ const $=s=>document.querySelector(s),tick=()=>new Promise(r=>setTimeout(r));
 let LANG='de';try{LANG=localStorage.getItem('lang')||''}catch(e){}
 if(LANG!='de'&&LANG!='en')LANG=((navigator.language||'').toLowerCase().indexOf('de')==0)?'de':'en';
 const EN={
-'RAW entwickeln':'Develop RAW','Öffnen …':'Open …','Zurücksetzen':'Reset','Exportieren ▾':'Export ▾','Qualität 100 %':'Quality 100 %','verlustfrei':'lossless',
+'BayerLabHTML':'BayerLabHTML','Öffnen …':'Open …','Zurücksetzen':'Reset','Exportieren ▾':'Export ▾','Qualität 100 %':'Quality 100 %','verlustfrei':'lossless',
 'unkomprimiert, mit Vorschau':'uncompressed, with preview','entwickelt, mit Vorschau':'developed, with preview','DNG Linear':'DNG Linear','DNG Linear + Original':'DNG Linear + original','entwickelt, Original eingebettet':'developed, original embedded','RAW-DNG (CFA/Bayer)':'RAW DNG (CFA/Bayer)','Sensorwerte + Einstellungen + Vorschau':'Sensor values + settings + preview','Gespeichert (RAW-Daten unverändert). Hinweis: Kameramodell unbekannt, Standard-Farbmatrix verwendet.':'Saved (raw data unchanged). Note: camera model unknown, default colour matrix used.','Schreibe Datei …':'Writing file …','DNG mit Original':'DNG with original','+ Original, wiederherstellbar':'+ original, restorable','verlustfrei, komprimiert':'lossless, compressed',
 'Einstellungen speichern':'Save settings','Einstellungen laden':'Load settings',
 'DNG-, NEF-, CR2-, ARW-, TIFF-, JPEG- oder PNG-Datei hierher ziehen oder über „Öffnen“ wählen':'Drop a DNG, NEF, CR2, ARW, TIFF, JPEG or PNG file here or choose “Open”',
@@ -589,7 +589,7 @@ function mkPdf(data,w,h,kind,bpc){
  const cs=`q ${ws} 0 0 ${hs} 0 0 cm /Im0 Do Q\n`;off[4]=pos;add(`4 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}endstream\nendobj\n`);
  off[5]=pos;add(`5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent ${bpc} ${kind=='jpeg'?'/Filter /DCTDecode':'/Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent '+bpc+' /Columns '+w+' >>'} /Length ${data.length} >>\nstream\n`);
  add(data);add('\nendstream\nendobj\n');
- off[6]=pos;add(`6 0 obj\n<< /Producer (RAW entwickeln) /CreationDate (D:${date}) >>\nendobj\n`);
+ off[6]=pos;add(`6 0 obj\n<< /Producer (BayerLabHTML) /CreationDate (D:${date}) >>\nendobj\n`);
  const xr=pos;let x='xref\n0 7\n0000000000 65535 f \n';for(let i=1;i<7;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';
  add(x+`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
  return new Blob(parts,{type:'application/pdf'})}
@@ -1593,7 +1593,7 @@ function metaOut(dng,w,h){
 const mergeE=(E,L)=>{for(const e of L){const k=E.findIndex(a=>a[0]==e[0]);if(k<0)E.push(e);else E[k]=e}return E};
 function exifBlob(M){
  if(!M.ifd0.length&&!M.exif.length&&!M.gps.length)return null;
- const E=M.ifd0.filter(e=>e[0]!=305).concat([[305,2,asc('RAW entwickeln')]]),I=[{n:'a',E,fix:{}}];
+ const E=M.ifd0.filter(e=>e[0]!=305).concat([[305,2,asc('BayerLabHTML')]]),I=[{n:'a',E,fix:{}}];
  if(M.exif.length){E.push([34665,4,[0]]);I[0].fix[34665]='x';I.push({n:'x',E:M.exif})}
  if(M.gps.length){E.push([34853,4,[0]]);I[0].fix[34853]='g';I.push({n:'g',E:M.gps})}
  return new Uint8Array(mkTiff(I));
@@ -1673,7 +1673,7 @@ async function exp16(type){if(FR.edit)frEdit(false);
   if(type=='png16'){save(await mkPng(parts,w,h,M),name+'_16bit.png');msg('');return}
   if(type=='pdf'||type=='pdf8'){const z=await zRows(parts,w,b8);save(mkPdf(z,w,h,'flate',b8?8:16),name+(b8?'_8bit':'_16bit')+'.pdf');msg('');return}
   const tz=type=='tifz'||type=='tifz8';if(tz){const th=parts.thumb,zb=await zTiff(parts,w,b8);parts.length=0;parts.push(zb);parts.thumb=th}
-  const bytes=tz?parts[0].length:w*h*(b8?3:6),sw=asc('RAW entwickeln');
+  const bytes=tz?parts[0].length:w*h*(b8?3:6),sw=asc('BayerLabHTML');
   const base=[[254,4,[0]],[256,4,[w]],[257,4,[h]],[258,3,b8?[8,8,8]:[16,16,16]],[259,3,[tz?8:1]],...(tz?[[317,3,[2]]]:[]),[273,4,[0]],[274,3,[1]],[277,3,[3]],[278,4,[h]],[279,4,[bytes]],[284,3,[1]],[305,2,sw]];
   let E;
   if(!dng)E=base.concat([[262,3,[2]],[282,5,[300,1]],[283,5,[300,1]],[296,3,[2]],[34675,7,Array.from(iccSRGB())]]);
@@ -1709,13 +1709,13 @@ mn.onclick=e=>{const b=e.target.closest('button');if(!b)return;closeM();if(!R)re
 document.addEventListener('click',e=>{if(!mn.contains(e.target))closeM()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeM();setPick(false)}});
 const settingsText=full=>'[Entwicklung]\n'+S.map(([k])=>k+'='+P[k]).join('\n')+'\nkurve='+cstr(CP[0])+'\nkurve_r='+cstr(CP[1])+'\nkurve_g='+cstr(CP[2])+'\nkurve_b='+cstr(CP[3])+'\nhsl='+HSLV.join(',')+'\nlv='+LVV.map(q=>q.join(',')).join(';')+'\nlbl='+(+P.lbl||0)+'\nxf='+xfStr()+'\nhs='+hsStr()+'\nliq='+lqStr()+'\npn='+pnStr()+'\nfr='+frStr()+'\ndb='+JSON.stringify(DBO.map(o=>[o.x,o.y,o.r,o.k,o.mode,o.range,o.grp].map(v=>+(+v).toFixed(5))))+'\ngf='+JSON.stringify(GFS.map(g=>[g.on,g.mode,g.x0,g.y0,g.x1,g.y1,g.r,g.g,g.b,g.amt].map(v=>+(+v).toFixed(5))))+'\n'+(full?'rot_q='+ROT.q+'\nrot_a='+ROT.a+'\n'+['l','r','t','b'].map(k=>'crop_'+k+'='+$('#z_'+k).value).join('\n')+'\n':'');
-const DEVTAG='RAWENTWICKELN\0';
+const DEVTAG='BAYERLABHTML\0',DEVTAG_OLD='RAWENTWICKELN\0';
 // Einstellungen aus einer DNG/TIFF-Datei lesen (privates Tag 50740)
 function devFromTiff(buf){{const rd=rdvRead(buf);if(rd)return rd.settings}try{const dv=new DataView(buf),le=dv.getUint16(0)==0x4949;if(dv.getUint16(2,le)!=42)return null;
  const o=dv.getUint32(4,le),n=dv.getUint16(o,le);
  for(let i=0;i<n;i++){const e=o+2+i*12;if(dv.getUint16(e,le)!=50740)continue;
   const c=dv.getUint32(e+4,le),q=c>4?dv.getUint32(e+8,le):e+8,u=new Uint8Array(buf,q,c);
-  if(String.fromCharCode(...u.slice(0,14))!=DEVTAG)return null;return new TextDecoder().decode(u.slice(14))}}catch(x){}return null}
+  for(const T0 of [DEVTAG,DEVTAG_OLD])if(String.fromCharCode(...u.slice(0,T0.length))==T0)return new TextDecoder().decode(u.slice(T0.length));return null}}catch(x){}return null}
 function applySettings(txt,full){
  for(const l of txt.split(/\r?\n/)){const hm=l.match(/^hsl=(.+)$/),lm=l.match(/^lv=(.+)$/),dm=l.match(/^db=(.+)$/),gm=l.match(/^gf=(.+)$/),bm=l.match(/^lbl=([01])/),xm=l.match(/^xf=(.+)$/),fm=l.match(/^fr=(.+)$/),hq=l.match(/^hs=(.+)$/),lqm=l.match(/^liq=(.+)$/),pnm=l.match(/^pn=(.+)$/);if(pnm){if(full){pnSet(pnm[1]);pnUI()}continue}if(lqm){if(full)lqSet(lqm[1]);continue}if(hq){if(full)hsSet(hq[1]);continue}if(xm){if(full)xfSet(xm[1]);continue}if(fm){if(full)frSet(fm[1]);continue}if(hm){setHsl(hm[1]);continue}if(lm){setLv(lm[1]);continue}if(dm){dbSet(dm[1]);continue}if(gm){gfSet(gm[1]);continue}if(bm){P.lbl=+bm[1];$('#lbl').checked=!!P.lbl;continue}const q=l.match(/^kurve(?:_([rgb]))?=(.+)$/);if(q)setCurve(q[2].trim(),q[1]?'rgb'.indexOf(q[1])+1:0);const m=l.match(/^(\w+)=(-?[\d.]+)/);if(!m)continue;
   if(m[1]=='rot_q'||m[1]=='rot_a'||/^crop_[lrtb]$/.test(m[1])){if(full){if(m[1]=='rot_q')ROT.q=+m[2]&3;else if(m[1]=='rot_a'){ROT.a=+m[2];rotSl.value=ROT.a;$('#o_rot').textContent=ROT.a}else{const k=m[1].slice(5);$('#z_'+k).value=m[2];$('#zo_'+k).textContent=m[2]}}continue}
@@ -1797,13 +1797,13 @@ async function mkSmallThumb(jpg,maxL){
  const id=g.getImageData(0,0,tw,th).data,rgb=new Uint8Array(tw*th*3);for(let i=0,j=0;i<tw*th;i++){rgb[j++]=id[i*4];rgb[j++]=id[i*4+1];rgb[j++]=id[i*4+2]}
  return{rgb,tw,th}}
 // ---- Austausch der Entwicklungseinstellungen mit BayerLab (DNGPrivateData 50740: "bayerlab\0" + Text "bayerlab-settings 1", Zeilen schluessel=wert) ----
-// Gelesen werden auch "rawdev\0" (alte BayerLab-Dateien) und die eigene Kennung RAWENTWICKELN\0 (alte Exporte dieser Anwendung). Geschrieben wird immer das BayerLab-Format;
+// Gelesen werden auch "rawdev\0" (alte BayerLab-Dateien) und die frühere Kennung RAWENTWICKELN\0 (alte Exporte dieser Anwendung). Geschrieben wird immer das BayerLab-Format;
 // was BayerLab nicht kennt (Weiß, Schwarz, negativer Dunst, Rahmen-Raster), steht in Zeilen "x_…", die BayerLab beim Lesen ignoriert.
 const ORI=[1,6,3,8];
 function devPayload(dp){
  if(!dp||dp.length<10)return null;const u=Uint8Array.from(dp),has=p=>u.length>p.length&&[...p].every((c,i)=>u[i]==c.charCodeAt(0));
  const mk=(n,kind)=>({kind,text:new TextDecoder().decode(u.subarray(n))});
- if(has('bayerlab\0'))return mk(9,'bl');if(has('rawdev\0'))return mk(7,'bl');if(has(DEVTAG))return mk(DEVTAG.length,'html');return null}
+ if(has('bayerlab\0'))return mk(9,'bl');if(has('rawdev\0'))return mk(7,'bl');if(has(DEVTAG))return mk(DEVTAG.length,'html');if(has(DEVTAG_OLD))return mk(DEVTAG_OLD.length,'html');return null}
 function blToHtml(t){
  const G={},LS={heal:[],liq:[],db:[],gf:[],pnl:[],pns:[]};
  for(const ln of t.split(/\r?\n/)){const i=ln.indexOf('=');if(i<1)continue;const k=ln.slice(0,i),v=ln.slice(i+1).trim();if(k in LS)LS[k].push(v);else G[k]=v}
@@ -1872,7 +1872,7 @@ function htmlToBl(dc){
  if(FR.on){const r=FR.ratio,q=r=='1:1'?[1,1]:r=='4:3'?[4,3]:r=='3:2'?[3,2]:r=='16:9'?[16,9]:null;
   L.push('frame='+[F(FR.x0,5),F(FR.y0,5),F(FR.x1,5),F(FR.y1,5)].join(',')+(q?','+(FR.land?q:[q[1],q[0]]).join(','):''))}
  for(let c=0;c<4;c++){let p=CP[c];if(!p||p.length<2)p=[[0,0],[1,1]];L.push('curve'+c+'='+p.map(q=>F(q[0],5)+','+F(q[1],5)).join(';'))}
- L.push('x_app=RAWENTWICKELN 2','x_fr='+(FR.guide|0)+','+(FR.spv|0));
+ L.push('x_app=BAYERLABHTML 2','x_fr='+(FR.guide|0)+','+(FR.spv|0));
  if(R.satAuto)L.push('x_sat_auto=1');if(R.autoWB)L.push('x_wb_auto=1');
  return L.join('\n')+'\n'}
 async function buildRawDng(){
@@ -1897,7 +1897,7 @@ async function buildRawDng(){
  const blText=htmlToBl(dc),M=metaOut(true,b.aw,b.ah),E0=[];
  const rat=(a,den=1000000)=>a.flatMap(v=>[Math.round(v*den),den]);
  E0.push([254,4,[1]],[256,4,[th.tw]],[257,4,[th.th]],[258,3,[8,8,8]],[259,3,[1]],[262,3,[2]],[273,4,['thumb']],[274,3,[ori]],[277,3,[3]],[278,4,[th.th]],[279,4,[th.tw*th.th*3]],[284,3,[1]],
-  [305,2,asc('RAW entwickeln')],[330,4,['sub']],[50706,1,[1,4,0,0]],[50707,1,R.opc?[1,3,0,0]:[1,1,0,0]],[50708,2,asc(R.cam||'RAW entwickeln')],
+  [305,2,asc('BayerLabHTML')],[330,4,['sub']],[50706,1,[1,4,0,0]],[50707,1,R.opc?[1,3,0,0]:[1,1,0,0]],[50708,2,asc(R.cam||'BayerLabHTML')],
   [50721,10,rat(R.cmx)],[50778,3,[R.cmIll>=17&&R.cmIll<=24?R.cmIll:21]],[50740,1,Array.from(new TextEncoder().encode('bayerlab\0'+blText))],[50741,3,[1]]);
  if(!R.autoWB)E0.push([50728,5,rat([1/R.wb[0],1,1/R.wb[2]])]);
  mergeE(E0,M.ifd0.filter(e=>![254,256,257,258,259,262,273,274,277,278,279,284,330,305,50740].includes(e[0])||false));
@@ -1948,7 +1948,7 @@ function trDom(){
  let n;while(n=w.nextNode()){if(n.__d===undefined)n.__d=n.nodeValue;const k=n.__d.trim();if(k){const v=T(k);n.nodeValue=n.__d.replace(k,()=>v)}}
  document.querySelectorAll('[title],[placeholder]').forEach(e=>{for(const a of['title','placeholder']){if(!e.hasAttribute(a))continue;const q='__d_'+a;if(e[q]===undefined)e[q]=e.getAttribute(a);e.setAttribute(a,T(e[q]))}})}
 function applyLang(){
- document.documentElement.lang=LANG;document.title=T('RAW entwickeln');$('#lang').value=LANG;trDom();msg(lastMsg);
+ document.documentElement.lang=LANG;document.title=T('BayerLabHTML');$('#lang').value=LANG;trDom();msg(lastMsg);
  if(R){setInfo();setSum();fillMeta()}else $('#mdb').textContent=T('Keine Datei geladen.')}
 $('#lang').onchange=e=>{LANG=e.target.value=='en'?'en':'de';try{localStorage.setItem('lang',LANG)}catch(x){}applyLang()};
 // ---------- Block 1: HSL und Tonwertkorrektur (Bedienung) ----------
