@@ -1,147 +1,417 @@
----DE---
+# BayerLabHTML
 
-# RAW entwickeln (Develop RAW)
+### Professional RAW Development & Image Processing – Directly in Your Browser
 
-Eine vollständige, browserbasierte und **nichtdestruktive RAW-Entwicklungs- und Bildbearbeitungs-Suite** in einer einzigen HTML-Datei (`index.html`). Keine Installation, kein Backend, kein Upload – alle Berechnungen laufen lokal und privat direkt im Browser.
+BayerLabHTML is a browser-based RAW developer and image processing application. It combines powerful image development tools with advanced RAW data handling in a standalone HTML application.
 
----
+No traditional desktop installation is required. Simply open BayerLabHTML in a supported browser and start working with your images.
 
-## ✨ Hauptfunktionen
-
-### 📷 RAW-Engine & Import
-* **Unterstützte Formate:** DNG (Bayer-RAW & Linear-DNG), Nikon NEF (komprimiert & unkomprimiert), TIFF (8/16 Bit, unkomprimiert & Deflate), JPEG sowie ein eigener PNG-Decoder (1/2/4/8/16 Bit, Adam7-Interlacing, Paletten & Alpha).
-* **Sensordaten-Verarbeitung:** Bilineares Demosaicing, automatische Schwarz-/Weißpegel-Erkennung, Objektivabschattungs-Korrektur (DNG `GainMap` / `OpcodeList2`), Highlight-Recovery und Kameraprofile.
-* **Metadaten-Inspektor:** Zeigt alle EXIF-, GPS-, IPTC-, XMP- und Nikon-MakerNote-Tags durchsuchbar an.
-
-### 🎨 Globale Entwicklung & Farbe
-* **Basis & Tonwerte:** Belichtung (EV), Kontrast, Lichter, Schatten, **Lichter/Schatten retten**, Weiß, Schwarz, **Struktur** (kantenschonender Mikrokontrast), **Ambiente**, Klarheit, Dunst entfernen, Dynamik und Sättigung.
-* **Weißabgleich:** Temperatur & Tönung inkl. **Graupunkt-Pipette**.
-* **Tonwertkorrektur (Levels):** Histogramm-Spreizung (Schwarz-, Gamma-, Weißpunkt) und Tonwertumfang für RGB sowie R, G, B einzeln – inkl. **Auto-Tonwert**.
-* **Gradationskurve:** Interaktive Spline-Kurve für RGB sowie Rot, Grün und Blau getrennt.
-* **HSL-Panel:** Gezielte Anpassung von **Farbton, Sättigung und Luminanz** über 8 Farbbereiche.
-* **Automatik:** Ein-Klick-Optimierung für Weißabgleich, Belichtung und Kontrast.
-
-### 🔍 Optik & Geometrie
-* **Chromatische Aberration:** Automatische Erkennung und manuelle Korrektur von Farbquerfehlern (Rot/Cyan, Blau/Gelb) sowie **Randfarben entfernen** (Purpur/Grün-Defringing).
-* **Vignette:** Stärke, Mittelpunkt, Weichheit und Rundheit (elliptisch bis rechteckig).
-* **Tiefenunschärfe (Lens Blur):** Radialer und linearer (Tilt-Shift) Unschärfeverlauf mit Fokusbereich, Übergang, Position und Drehung.
-* **Transformieren & Ausrichten:** Perspektivkorrektur (Vertikal/Horizontal), Zoom, Seitenverhältnis, Verschieben X/Y, 90°-Schritte, freie Drehung sowie **Mit Linie ausrichten** (Horizont-Werkzeug).
-* **Zuschnitt-Rahmen:** Interaktiver Rahmen mit Seitenverhältnissen (`Frei`, `1:1`, `4:3`, `3:2`, `16:9`), Hoch-/Querformat und Kompositionshilfen (**Drittel-/Goldener-Schnitt-Raster** & **Goldene Spirale**).
-
-### 🖌️ Lokale Retusche, Ebenen & Text
-* **Reparieren & Stempel:** Inhaltsbasierter Bereichsreparatur-Pinsel mit automatischer Quellsuche sowie Kopierstempel (Quelle per `Strg + Klick`) – auch in der Zoom-Ansicht nutzbar.
-* **Abwedeln / Aufwedeln:** Lokales Aufhellen und Abdunkeln getrennt für Tiefen, Mitteltöne und Lichter.
-* **Verlaufsfilter:** Bis zu 6 frei positionierbare Farbverläufe mit HSV-Farbrad, Hex-Eingabe und 5 Füllmethoden (Normal, Multiplizieren, Negativ multiplizieren, Weiches Licht, Farbe).
-* **Verflüssigen (Liquify):** Gitterbasiertes Verformungswerkzeug (Verschieben, Aufblähen, Zusammenziehen, Wirbeln rechts/links, Rekonstruieren).
-* **Pinsel, Ebenen & Text:** Bis zu 24 Ebenen für Pinselstriche (Rund, Quadratisch, Flach, Radierer) und frei dreh- sowie skalierbare Text-Ebenen.
-
-### 💾 Export & Nichtdestruktiver Workflow
-* **RAW (Nichtdestruktiv):** Exportiert DNG-Dateien unter Beibehaltung der unveränderten Original-Bayer-Sensordaten inklusive eingebetteter Entwicklungseinstellungen, Vorschau und Byte-für-Byte-Verifizierung.
-* **8 Bit:** JPEG (100 %), PNG, PDF (JPEG 100 % & verlustfrei Flate), TIFF (Deflate & unkomprimiert), Linear-DNG sowie DNG mit eingebetteter Originaldatei.
-* **16 Bit:** PNG (verlustfrei), PDF (16 Bit Flate), TIFF (Deflate & unkomprimiert), Linear-DNG sowie DNG mit eingebetteter Originaldatei.
-* **Presets:** Alle Einstellungen lassen sich als `.txt`-Datei speichern und wieder laden (oder direkt aus gespeicherten DNG/TIFF-Dateien übernehmen).
+One of its most distinctive features is the ability to export developed images as DNG files while preserving the original Bayer/CFA RAW sensor data unchanged. Development settings can be stored in the DNG metadata without altering the original sensor data.
 
 ---
 
-## ⚡ Performance & Bedienung
-* **Multi-Threading:** Nutzt bis zu 6 **Web Worker** für die parallele Berechnung der Vorschau in Echtzeit.
-* **Adaptive Vorschau:** Skaliert die Vorschau beim Ziehen von Reglern auf langsameren Geräten dynamisch herunter und rendert beim Loslassen sofort in voller Auflösung.
-* **Touch-Optimierung:** Auf Touchscreens werden Regler erst nach kurzem Halten (0,25 s) gegriffen, um versehentliches Verstellen beim Scrollen zu verhindern.
-* **Zweisprachig:** Vollständige Benutzeroberfläche auf **Deutsch** und **Englisch**.
+## 🌐 Platform & Browser Compatibility
+
+BayerLabHTML is designed to work across different device types:
+
+- Desktop computers
+- Laptops
+- Tablets
+- Smartphones and mobile devices
+
+**Supported browsers:**
+- Google Chrome
+- Microsoft Edge
+
+**Important:** BayerLabHTML is currently intended for Google Chrome and Microsoft Edge. Other browsers are not officially supported.
 
 ---
 
-## ⌨️ Tastenkombinationen & Tipps
+## ✨ Features
 
-| Aktion | Kürzel / Bedienung |
-| :--- | :--- |
-| **Clipping-Warnung** (Lichter rot / Schatten blau) | `J` |
-| **Zoom-Ansicht** umschalten / schließen | `Doppelklick` aufs Bild oder `Esc` |
-| **Zoomstufe ändern** (25 % – 200 %) | `Strg + Mausrad` |
-| **Bild im Zoom verschieben** (bei aktivem Pinsel) | `Umschalt + Ziehen` |
-| **Stempel-Quelle festlegen** | `Strg + Klick` (macOS: `Cmd + Klick`) |
-| **Letzten Pinselstrich rückgängig machen** | `Strg + Z` (macOS: `Cmd + Z`) |
-| **Regler auf Standardwert zurücksetzen** | `Doppelklick` auf Regler oder Beschriftung |
-| **Exakten Wert eingeben** | `Klick` auf die Zahl neben dem Regler |
-| **Feineinstellung mit Trackpad** | `Zwei-Finger-Wischen` horizontal über den Regler |
+### RAW Development
 
----
+- Exposure adjustment
+- White balance (temperature and tint)
+- Contrast
+- Highlights and shadows
+- Highlight and shadow recovery
+- Blacks and whites
+- Clarity
+- Vibrance and saturation
+- Dehaze
 
-## 🚀 Verwendung
-1. Lade die Datei `index.html` herunter oder klone das Repository.
-2. Öffne die `index.html` in einem modernen Browser (Chrome, Edge, Firefox, Safari) – oder hoste sie statisch über GitHub Pages.
-3. Ziehe eine Bilddatei per Drag & Drop in das Fenster oder klicke auf **„Öffnen …“**.
+### Advanced Color & Tone Control
 
---- EN ---
+- RGB tone curves
+- Individual red, green and blue curves
+- HSL adjustments
+- Levels and tonal correction
+- Histogram display
 
-# Develop RAW (RAW entwickeln)
+### Image Enhancement
 
-A complete, browser-based, **non-destructive RAW developer and photo editing suite** packed into a single HTML file (`index.html`). Zero installation, zero backend, zero uploads—all image processing runs locally and privately in your browser.
+- Sharpening
+- Luminance noise reduction
+- Color noise reduction
+- Chromatic aberration correction
+- Vignette
+- Depth blur
 
----
+### Geometry & Perspective
 
-## ✨ Key Features
+- Image rotation
+- Cropping
+- Perspective correction
+- Geometric adjustments
 
-### 📷 RAW Engine & Import
-* **Supported Formats:** DNG (Bayer RAW & Linear DNG), Nikon NEF (compressed & uncompressed), TIFF (8/16-bit, uncompressed & Deflate), JPEG, plus a built-in PNG decoder (1/2/4/8/16-bit, Adam7 interlacing, palettes & alpha).
-* **Sensor Processing:** Bilinear demosaicing, automatic black/white level detection, lens shading correction (DNG `GainMap` / `OpcodeList2`), highlight recovery, and camera color profiles.
-* **Metadata Inspector:** Searchable viewer for all EXIF, GPS, IPTC, XMP, and Nikon MakerNote tags.
+### Preview & Analysis
 
-### 🎨 Global Tone & Color
-* **Basic & Tone:** Exposure (EV), Contrast, Highlights, Shadows, **Recover Highlights/Shadows**, Whites, Blacks, **Structure** (edge-aware micro-contrast), **Ambiance**, Clarity, Dehaze, Vibrance, and Saturation.
-* **White Balance:** Temperature & Tint sliders plus an interactive **Eyedropper**.
-* **Levels:** Histogram-based input spread (black point, gamma, white point) and output levels for RGB as well as individual R, G, B channels—including **Auto Levels**.
-* **Tone Curve:** Interactive cubic spline curve for RGB and individual Red, Green, and Blue channels.
-* **HSL Panel:** Targeted **Hue, Saturation, and Luminance** adjustments across 8 color ranges.
-* **Auto Enhance:** One-click optimization for white balance, exposure, and contrast.
-
-### 🔍 Optics & Geometry
-* **Chromatic Aberration:** Automatic detection and manual correction for lateral CA (Red/Cyan, Blue/Yellow) plus **Remove Fringing** (Purple/Green defringe).
-* **Vignette:** Amount, Midpoint, Feather, and Roundness (elliptical to rectangular).
-* **Lens Blur:** Radial and linear (tilt-shift) depth-of-field blur with focus area, transition, position, and rotation controls.
-* **Transform & Straighten:** Perspective correction (Vertical/Horizontal), Zoom, Aspect Ratio, Shift X/Y, 90° steps, free angle rotation, and a **Straighten with Line** horizon tool.
-* **Crop Frame:** Interactive crop overlay with aspect ratio presets (`Free`, `1:1`, `4:3`, `3:2`, `16:9`), orientation toggle, and composition guides (**Rule-of-Thirds Grid** & **Golden Spiral**).
-
-### 🖌️ Local Retouching, Layers & Text
-* **Heal & Clone:** Content-aware spot healing brush with automatic source matching and a clone stamp tool (`Ctrl + Click` to set source)—also usable directly inside the zoom view.
-* **Dodge / Burn:** Local lightening and darkening targeted separately at Shadows, Midtones, or Highlights.
-* **Graduated Filters:** Up to 6 interactive linear gradients with an HSV color wheel, hex input, and 5 blend modes (Normal, Multiply, Screen, Soft Light, Color).
-* **Liquify:** Mesh-based warping tool supporting Push, Bloat, Pinch, Twirl (clockwise/counter-clockwise), and Reconstruct.
-* **Brush, Layers & Text:** Up to 24 layers supporting brush strokes (Round, Square, Flat, Eraser) and rotatable, scalable text layers.
-
-### 💾 Export & Non-Destructive Workflow
-* **RAW (Non-Destructive):** Saves DNG files while keeping the original Bayer sensor data untouched byte-for-byte, embedding all edit parameters and a full preview with automated verification.
-* **8-Bit:** JPEG (100%), PNG, PDF (JPEG 100% & lossless Flate), TIFF (Deflate & uncompressed), Linear DNG, and DNG with embedded original file.
-* **16-Bit:** PNG (lossless), PDF (16-bit Flate), TIFF (Deflate & uncompressed), Linear DNG, and DNG with embedded original file.
-* **Settings Portability:** Save and load presets as `.txt` files or restore edits directly from previously exported DNG/TIFF files.
+- Before-and-after comparison
+- Histogram
+- 100% zoom
+- Image panning
+- Highlight and shadow clipping warnings
+- EXIF metadata display
 
 ---
 
-## ⚡ Performance & UX
-* **Multi-Threading:** Utilizes up to 6 **Web Workers** for parallel, real-time preview rendering.
-* **Adaptive Preview:** Dynamically downscales the preview while dragging sliders on slower devices and renders full preview resolution immediately upon release.
-* **Touch-Friendly:** On touchscreens, sliders require a brief 0.25s hold before grabbing so scrolling through the sidebar never causes accidental edits.
-* **Bilingual UI:** Instant switching between **English** and **German**.
+## ⭐ Unique Feature: RAW DNG Export with Unchanged Sensor Data
+
+One of the key features of BayerLabHTML is its special RAW DNG export functionality.
+
+Unlike a conventional image export, BayerLabHTML can preserve the original Bayer/CFA RAW sensor data unchanged when exporting to DNG.
+
+This means:
+
+- Original Bayer/CFA sensor data remains unchanged.
+- Development settings are stored in the DNG metadata.
+- A preview image can optionally be embedded.
+- The developed DNG can be reopened with its saved BayerLabHTML development settings.
+- The original RAW data can optionally be embedded in a developed DNG.
+
+The result is a DNG file that combines the original RAW sensor data with additional development information.
+
+**The original RAW sensor values are preserved rather than being replaced by rendered image pixels.**
+
+This makes BayerLabHTML particularly interesting for photographers who want to experiment with image development while retaining the original RAW sensor information.
 
 ---
 
-## ⌨️ Shortcuts & Controls
+## 📂 Supported Input Formats
 
-| Action | Shortcut / Gesture |
-| :--- | :--- |
-| **Toggle Clipping Warning** (blown highlights red / crushed shadows blue) | `J` |
-| **Toggle / Exit Zoom View** | `Double-click` image or `Esc` |
-| **Change Zoom Level** (25% – 200%) | `Ctrl + Mouse Wheel` |
-| **Pan Image While Zoomed** (with active brush) | `Shift + Drag` |
-| **Set Clone Stamp Source** | `Ctrl + Click` (macOS: `Cmd + Click`) |
-| **Undo Last Brush Stroke** | `Ctrl + Z` (macOS: `Cmd + Z`) |
-| **Reset Slider to Default** | `Double-click` slider or label |
-| **Enter Exact Numeric Value** | `Click` the number next to any slider |
-| **Fine-Tune with Trackpad** | `Two-finger horizontal swipe` over a slider |
+- Adobe DNG
+- Nikon NEF
+- Canon CR2
+- Sony ARW
+- TIFF
+- JPEG
+- PNG
+
+### Format Limitations
+
+Some RAW and TIFF variants are not supported.
+
+Examples include:
+
+- Canon CR3 files using CRX compression (convert to DNG first)
+- Certain Nikon NEF High Efficiency formats
+- Sony ARW 1.0 and SRF
+- Sony ARW 6.0 Lightweight RAW
+- Sony multi-channel-per-pixel formats such as Pixel-Shift ARQ
+- Certain reduced Sony RAW formats
+- LZW- and PackBits-compressed TIFF
+- Lossy DNG
+- BigTIFF
+
+Compatibility can depend on the specific camera model and file variant.
+
+---
+
+## 💾 Export Formats
+
+| Format | Export Options |
+|---|---|
+| JPEG | Standard JPEG export |
+| PNG | 8-bit and 16-bit |
+| TIFF | 8-bit and 16-bit |
+| TIFF Compression | Uncompressed and Deflate |
+| PDF | 8-bit and 16-bit |
+| Linear DNG | Developed image data |
+| RAW DNG | Original Bayer/CFA sensor data preserved |
+
+RAW DNG export is the standout feature for users who want to retain the original sensor information.
+
+---
+
+## ⚙️ Development Settings
+
+BayerLabHTML allows development settings to be saved and loaded separately.
+
+- Save individual development configurations.
+- Reload previously saved settings.
+- Continue working on an image.
+- Store development settings independently from the exported image.
 
 ---
 
 ## 🚀 Getting Started
-1. Download `index.html` or clone this repository.
-2. Open `index.html` in any modern web browser (Chrome, Edge, Firefox, Safari) or deploy it statically via GitHub Pages.
-3. Drag and drop a photo onto the canvas or click **“Open …”**.
+
+1. Download or clone this repository.
+2. Open the BayerLabHTML HTML file in Google Chrome or Microsoft Edge.
+3. Load an image using the file selection or drag-and-drop functionality.
+4. Adjust exposure, colors, tones and other image parameters.
+5. Compare the original and developed image.
+6. Export your result in the desired format.
+
+No conventional desktop installation is required.
+
+---
+
+## 🎯 Project Goals
+
+BayerLabHTML aims to combine accessible browser-based image editing with advanced RAW processing capabilities.
+
+- Making RAW development accessible across desktop and mobile devices.
+- Providing powerful image processing tools directly in the browser.
+- Preserving original RAW sensor data during RAW DNG export.
+- Keeping development settings available as metadata.
+- Offering flexible export formats for different workflows.
+
+---
+
+## 📄 License
+
+BayerLabHTML is released under the **GNU General Public License v3.0 or any later version (GPL-3.0-or-later)**.
+
+You are free to:
+
+- Use the software for personal or commercial purposes.
+- Study how the software works.
+- Modify and adapt the source code.
+- Redistribute original or modified versions.
+- Share your improvements with the community.
+
+If you distribute modified versions, you must comply with the requirements of the GNU GPL, including making the corresponding source code available under the same license.
+
+The complete license text should be included in the repository in a file named `LICENSE`.
+
+**Official license:** https://www.gnu.org/licenses/gpl-3.0.html
+
+**SPDX identifier:** `GPL-3.0-or-later`
+
+---
+
+# BayerLabHTML – Deutsche Version
+
+### Professionelle RAW-Entwicklung und Bildbearbeitung – direkt im Browser
+
+BayerLabHTML ist eine browserbasierte Anwendung zur Entwicklung von RAW-Dateien und zur Bildbearbeitung. Sie kombiniert umfangreiche Bildentwicklungswerkzeuge mit einer speziellen RAW-Datenverarbeitung in einer eigenständigen HTML-Anwendung.
+
+Eine herkömmliche Desktop-Installation ist nicht erforderlich. Öffne BayerLabHTML einfach in einem unterstützten Browser und beginne mit der Bearbeitung deiner Bilder.
+
+Eine der besonderen Funktionen ist der Export entwickelter Bilder als DNG-Dateien unter Beibehaltung der ursprünglichen Bayer-/CFA-RAW-Sensordaten. Die Entwicklungseinstellungen können in den DNG-Metadaten gespeichert werden, ohne die ursprünglichen Sensordaten zu verändern.
+
+---
+
+## 🌐 Plattform- und Browserkompatibilität
+
+BayerLabHTML ist für die Verwendung auf unterschiedlichen Geräten vorgesehen:
+
+- Desktop-PCs
+- Laptops
+- Tablets
+- Smartphones und Mobilgeräte
+
+**Unterstützte Browser:**
+- Google Chrome
+- Microsoft Edge
+
+**Wichtig:** BayerLabHTML ist derzeit für Google Chrome und Microsoft Edge vorgesehen. Andere Browser werden offiziell nicht unterstützt.
+
+---
+
+## ✨ Funktionen
+
+### RAW-Entwicklung
+
+- Belichtungskorrektur
+- Weißabgleich (Farbtemperatur und Farbton)
+- Kontrast
+- Lichter und Tiefen
+- Wiederherstellung von Lichtern und Tiefen
+- Schwarz- und Weißwerte
+- Klarheit
+- Dynamik und Sättigung
+- Dunstentfernung
+
+### Erweiterte Farb- und Tonwertkorrektur
+
+- RGB-Tonwertkurven
+- Separate Rot-, Grün- und Blaukurven
+- HSL-Korrekturen
+- Tonwertkorrektur über Gradations- und Tonwertstufen
+- Histogrammanzeige
+
+### Bildoptimierung
+
+- Schärfung
+- Luminanz-Rauschreduzierung
+- Farb-Rauschreduzierung
+- Korrektur chromatischer Aberrationen
+- Vignettierung
+- Tiefenunschärfe
+
+### Geometrie und Perspektive
+
+- Bildrotation
+- Bildzuschnitt
+- Perspektivkorrektur
+- Geometrische Bildkorrekturen
+
+### Vorschau und Analyse
+
+- Vorher-Nachher-Vergleich
+- Histogramm
+- 100-%-Zoom
+- Verschieben des Bildausschnitts
+- Warnungen bei ausgefressenen Lichtern und abgesoffenen Tiefen
+- Anzeige von EXIF-Metadaten
+
+---
+
+## ⭐ Besonderheit: RAW-DNG-Export mit unveränderten Sensordaten
+
+Eine der wichtigsten Besonderheiten von BayerLabHTML ist die spezielle RAW-DNG-Exportfunktion.
+
+Im Gegensatz zu einem herkömmlichen Bildexport kann BayerLabHTML beim Export in das DNG-Format die ursprünglichen Bayer-/CFA-RAW-Sensordaten unverändert erhalten.
+
+Das bedeutet:
+
+- Die ursprünglichen Bayer-/CFA-Sensordaten bleiben unverändert.
+- Entwicklungseinstellungen werden in den DNG-Metadaten gespeichert.
+- Optional kann eine Vorschaubilddatei eingebettet werden.
+- Die entwickelte DNG-Datei kann mit den gespeicherten BayerLabHTML-Entwicklungseinstellungen erneut geöffnet werden.
+- Optional können die ursprünglichen RAW-Daten in eine entwickelte DNG-Datei eingebettet werden.
+
+So entsteht eine DNG-Datei, die die ursprünglichen RAW-Sensordaten mit zusätzlichen Entwicklungsinformationen kombiniert.
+
+**Die ursprünglichen RAW-Sensorwerte bleiben erhalten und werden nicht durch fertig gerenderte Bildpixel ersetzt.**
+
+Damit eignet sich BayerLabHTML besonders für Fotografen, die mit der Bildentwicklung experimentieren möchten, ohne die ursprünglichen RAW-Sensordaten aufzugeben.
+
+---
+
+## 📂 Unterstützte Eingabeformate
+
+- Adobe DNG
+- Nikon NEF
+- Canon CR2
+- Sony ARW
+- TIFF
+- JPEG
+- PNG
+
+### Einschränkungen bei Dateiformaten
+
+Einige RAW- und TIFF-Varianten werden nicht unterstützt.
+
+Dazu gehören beispielsweise:
+
+- Canon-CR3-Dateien mit CRX-Komprimierung (zuvor in DNG konvertieren)
+- Bestimmte Nikon-NEF-High-Efficiency-Formate
+- Sony ARW 1.0 und SRF
+- Sony ARW 6.0 Lightweight RAW
+- Sony-Mehrkanalformate wie Pixel-Shift ARQ
+- Bestimmte reduzierte Sony-RAW-Formate
+- LZW- und PackBits-komprimierte TIFF-Dateien
+- Lossy DNG
+- BigTIFF
+
+Die Kompatibilität kann vom jeweiligen Kameramodell und der verwendeten Dateivariante abhängen.
+
+---
+
+## 💾 Exportformate
+
+| Format | Exportmöglichkeiten |
+|---|---|
+| JPEG | Standard-JPEG-Export |
+| PNG | 8 Bit und 16 Bit |
+| TIFF | 8 Bit und 16 Bit |
+| TIFF-Komprimierung | Unkomprimiert und Deflate |
+| PDF | 8 Bit und 16 Bit |
+| Linear DNG | Entwickelte Bilddaten |
+| RAW DNG | Ursprüngliche Bayer-/CFA-Sensordaten bleiben erhalten |
+
+Der RAW-DNG-Export ist die besondere Funktion für Anwender, die ihre ursprünglichen Sensordaten erhalten möchten.
+
+---
+
+## ⚙️ Entwicklungseinstellungen
+
+BayerLabHTML ermöglicht es, Entwicklungseinstellungen separat zu speichern und wieder zu laden.
+
+- Individuelle Entwicklungseinstellungen speichern.
+- Bereits gespeicherte Einstellungen erneut laden.
+- Die Bearbeitung eines Bildes fortsetzen.
+- Entwicklungseinstellungen unabhängig vom exportierten Bild speichern.
+
+---
+
+## 🚀 Erste Schritte
+
+1. Lade dieses Repository herunter oder klone es.
+2. Öffne die BayerLabHTML-HTML-Datei in Google Chrome oder Microsoft Edge.
+3. Lade ein Bild über die Dateiauswahl oder per Drag-and-drop.
+4. Passe Belichtung, Farben, Tonwerte und weitere Bildparameter an.
+5. Vergleiche das Originalbild mit dem entwickelten Ergebnis.
+6. Exportiere dein Ergebnis im gewünschten Format.
+
+Eine herkömmliche Desktop-Installation ist nicht erforderlich.
+
+---
+
+## 🎯 Ziele des Projekts
+
+BayerLabHTML verfolgt das Ziel, eine leicht zugängliche browserbasierte Bildbearbeitung mit erweiterten RAW-Verarbeitungsfunktionen zu verbinden.
+
+- RAW-Entwicklung auf Desktop- und Mobilgeräten ermöglichen.
+- Leistungsfähige Bildbearbeitungswerkzeuge direkt im Browser bereitstellen.
+- Ursprüngliche RAW-Sensordaten beim RAW-DNG-Export erhalten.
+- Entwicklungseinstellungen als Metadaten verfügbar machen.
+- Flexible Exportformate für unterschiedliche Arbeitsabläufe anbieten.
+
+---
+
+## 📄 Lizenz
+
+BayerLabHTML wird unter der **GNU General Public License Version 3.0 oder einer späteren Version (GPL-3.0-or-later)** veröffentlicht.
+
+Du darfst die Software:
+
+- Privat und kommerziell verwenden.
+- Untersuchen und nachvollziehen, wie sie funktioniert.
+- Verändern und an deine Bedürfnisse anpassen.
+- In der ursprünglichen oder veränderten Form weitergeben.
+- Eigene Verbesserungen mit der Community teilen.
+
+Bei der Weitergabe veränderter Versionen müssen die Anforderungen der GNU GPL eingehalten werden. Dazu gehört insbesondere, den entsprechenden Quellcode unter derselben Lizenz verfügbar zu machen.
+
+Der vollständige Lizenztext sollte im Repository in einer Datei mit dem Namen `LICENSE` enthalten sein.
+
+**Offizielle Lizenz:** https://www.gnu.org/licenses/gpl-3.0.html
+
+**SPDX-Kennung:** `GPL-3.0-or-later`
+
+---
+
+## ❤️ Zusammenfassung
+
+BayerLabHTML ist mehr als ein gewöhnliches browserbasiertes Bildbearbeitungsprogramm.
+
+Es verbindet RAW-Entwicklung, erweiterte Bildbearbeitung, flexible Exportmöglichkeiten und einen besonderen RAW-DNG-Arbeitsablauf, bei dem die ursprünglichen Bayer-/CFA-Sensordaten unverändert erhalten bleiben.
+
+Für Google Chrome und Microsoft Edge entwickelt, ermöglicht BayerLabHTML die RAW-Bildentwicklung auf Desktop-PCs, Laptops, Tablets und Smartphones.
+
+**BayerLabHTML – Entwickle deine Bilder. Bewahre deine RAW-Daten. Arbeite direkt im Browser.**
