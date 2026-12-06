@@ -2,11 +2,33 @@
 
 ### Professional RAW Development & Image Processing – Directly in Your Browser
 
+**No Installation. No Additional Software. No Dependencies to Install. Just Open and Develop.**
+
 BayerLabHTML is a browser-based RAW developer and image processing application. It combines powerful image development tools with advanced RAW data handling in a standalone HTML application.
 
-No traditional desktop installation is required. Simply open BayerLabHTML in a supported browser and start working with your images.
+No traditional desktop installation is required. No additional software packages need to be installed. Simply open the BayerLabHTML HTML file in a supported browser and start working with your images.
 
 One of its most distinctive features is the ability to export developed images as DNG files while preserving the original Bayer/CFA RAW sensor data unchanged. Development settings can be stored in the DNG metadata without altering the original sensor data.
+
+---
+
+## 🚀 No Installation – No Additional Software Required
+
+BayerLabHTML runs directly in your web browser as a standalone HTML application.
+
+**No installation. No additional software. No external packages to install.**
+
+- No installer required.
+- No separate desktop application required.
+- No additional plugins or browser extensions required.
+- No external software packages or dependencies to install.
+- No complicated setup or configuration.
+- No traditional installation process.
+- Simply open the HTML file in Google Chrome or Microsoft Edge and start working.
+
+Everything is designed to run directly in the browser.
+
+BayerLabHTML offers a straightforward way to develop and edit RAW images without having to install a traditional image processing application.
 
 ---
 
@@ -20,6 +42,7 @@ BayerLabHTML is designed to work across different device types:
 - Smartphones and mobile devices
 
 **Supported browsers:**
+
 - Google Chrome
 - Microsoft Edge
 
@@ -100,6 +123,8 @@ This makes BayerLabHTML particularly interesting for photographers who want to e
 
 ## 📂 Supported Input Formats
 
+BayerLabHTML supports the following image formats:
+
 - Adobe DNG
 - Nikon NEF
 - Canon CR2
@@ -148,6 +173,8 @@ RAW DNG export is the standout feature for users who want to retain the original
 
 BayerLabHTML allows development settings to be saved and loaded separately.
 
+This makes it possible to:
+
 - Save individual development configurations.
 - Reload previously saved settings.
 - Continue working on an image.
@@ -164,7 +191,7 @@ BayerLabHTML allows development settings to be saved and loaded separately.
 5. Compare the original and developed image.
 6. Export your result in the desired format.
 
-No conventional desktop installation is required.
+**No installation or additional software setup is required.**
 
 ---
 
@@ -172,8 +199,12 @@ No conventional desktop installation is required.
 
 BayerLabHTML aims to combine accessible browser-based image editing with advanced RAW processing capabilities.
 
+The main goals are:
+
 - Making RAW development accessible across desktop and mobile devices.
 - Providing powerful image processing tools directly in the browser.
+- Eliminating the need for traditional software installation.
+- Avoiding additional software packages and complicated setup procedures.
 - Preserving original RAW sensor data during RAW DNG export.
 - Keeping development settings available as metadata.
 - Offering flexible export formats for different workflows.
@@ -202,15 +233,51 @@ The complete license text should be included in the repository in a file named `
 
 ---
 
+## ❤️ Summary
+
+BayerLabHTML is more than a conventional browser-based image editor.
+
+It combines RAW development, advanced image processing, flexible export options and a distinctive RAW DNG workflow that preserves the original Bayer/CFA sensor data unchanged.
+
+Designed for Google Chrome and Microsoft Edge, it brings RAW image development to desktop computers, laptops, tablets and smartphones.
+
+No installation, no additional software and no external packages to install.
+
+**BayerLabHTML – Develop your images. Preserve your RAW data. Work directly in your browser.**
+
+---
+
 # BayerLabHTML – Deutsche Version
 
 ### Professionelle RAW-Entwicklung und Bildbearbeitung – direkt im Browser
 
+**Keine Installation. Keine zusätzliche Software. Keine zu installierenden Abhängigkeiten. Einfach öffnen und loslegen.**
+
 BayerLabHTML ist eine browserbasierte Anwendung zur Entwicklung von RAW-Dateien und zur Bildbearbeitung. Sie kombiniert umfangreiche Bildentwicklungswerkzeuge mit einer speziellen RAW-Datenverarbeitung in einer eigenständigen HTML-Anwendung.
 
-Eine herkömmliche Desktop-Installation ist nicht erforderlich. Öffne BayerLabHTML einfach in einem unterstützten Browser und beginne mit der Bearbeitung deiner Bilder.
+Eine herkömmliche Desktop-Installation ist nicht erforderlich. Es müssen keine zusätzlichen Softwarepakete installiert werden. Öffne einfach die BayerLabHTML-HTML-Datei in einem unterstützten Browser und beginne mit der Bearbeitung deiner Bilder.
 
 Eine der besonderen Funktionen ist der Export entwickelter Bilder als DNG-Dateien unter Beibehaltung der ursprünglichen Bayer-/CFA-RAW-Sensordaten. Die Entwicklungseinstellungen können in den DNG-Metadaten gespeichert werden, ohne die ursprünglichen Sensordaten zu verändern.
+
+---
+
+## 🚀 Keine Installation – Keine zusätzliche Software erforderlich
+
+BayerLabHTML läuft direkt im Webbrowser als eigenständige HTML-Anwendung.
+
+**Keine Installation. Keine zusätzliche Software. Keine externen Pakete, die installiert werden müssen.**
+
+- Kein Installationsprogramm erforderlich.
+- Keine separate Desktop-Anwendung notwendig.
+- Keine zusätzlichen Plugins oder Browser-Erweiterungen erforderlich.
+- Keine externen Softwarepakete oder Abhängigkeiten, die installiert werden müssen.
+- Keine komplizierte Einrichtung oder Konfiguration.
+- Kein herkömmlicher Installationsprozess.
+- Einfach die HTML-Datei in Google Chrome oder Microsoft Edge öffnen und loslegen.
+
+Die Anwendung ist darauf ausgelegt, direkt im Browser zu laufen.
+
+BayerLabHTML bietet damit eine unkomplizierte Möglichkeit, RAW-Bilder zu entwickeln und zu bearbeiten, ohne eine herkömmliche Bildbearbeitungssoftware installieren zu müssen.
 
 ---
 
@@ -224,6 +291,7 @@ BayerLabHTML ist für die Verwendung auf unterschiedlichen Geräten vorgesehen:
 - Smartphones und Mobilgeräte
 
 **Unterstützte Browser:**
+
 - Google Chrome
 - Microsoft Edge
 
@@ -304,6 +372,8 @@ Damit eignet sich BayerLabHTML besonders für Fotografen, die mit der Bildentwic
 
 ## 📂 Unterstützte Eingabeformate
 
+BayerLabHTML unterstützt folgende Bildformate:
+
 - Adobe DNG
 - Nikon NEF
 - Canon CR2
@@ -368,7 +438,7 @@ BayerLabHTML ermöglicht es, Entwicklungseinstellungen separat zu speichern und 
 5. Vergleiche das Originalbild mit dem entwickelten Ergebnis.
 6. Exportiere dein Ergebnis im gewünschten Format.
 
-Eine herkömmliche Desktop-Installation ist nicht erforderlich.
+**Es ist keine Installation und keine zusätzliche Softwareeinrichtung erforderlich.**
 
 ---
 
@@ -376,8 +446,12 @@ Eine herkömmliche Desktop-Installation ist nicht erforderlich.
 
 BayerLabHTML verfolgt das Ziel, eine leicht zugängliche browserbasierte Bildbearbeitung mit erweiterten RAW-Verarbeitungsfunktionen zu verbinden.
 
+Die wichtigsten Ziele sind:
+
 - RAW-Entwicklung auf Desktop- und Mobilgeräten ermöglichen.
 - Leistungsfähige Bildbearbeitungswerkzeuge direkt im Browser bereitstellen.
+- Auf eine herkömmliche Softwareinstallation verzichten.
+- Zusätzliche Softwarepakete und komplizierte Einrichtung vermeiden.
 - Ursprüngliche RAW-Sensordaten beim RAW-DNG-Export erhalten.
 - Entwicklungseinstellungen als Metadaten verfügbar machen.
 - Flexible Exportformate für unterschiedliche Arbeitsabläufe anbieten.
@@ -413,5 +487,7 @@ BayerLabHTML ist mehr als ein gewöhnliches browserbasiertes Bildbearbeitungspro
 Es verbindet RAW-Entwicklung, erweiterte Bildbearbeitung, flexible Exportmöglichkeiten und einen besonderen RAW-DNG-Arbeitsablauf, bei dem die ursprünglichen Bayer-/CFA-Sensordaten unverändert erhalten bleiben.
 
 Für Google Chrome und Microsoft Edge entwickelt, ermöglicht BayerLabHTML die RAW-Bildentwicklung auf Desktop-PCs, Laptops, Tablets und Smartphones.
+
+Keine Installation, keine zusätzliche Software und keine externen Pakete, die installiert werden müssen.
 
 **BayerLabHTML – Entwickle deine Bilder. Bewahre deine RAW-Daten. Arbeite direkt im Browser.**
