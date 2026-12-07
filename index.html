@@ -1701,6 +1701,7 @@ async function exp16(type){if(FR.edit)frEdit(false);
  }catch(e){msg(T('Fehler beim Export: ')+T(String(e.message||e)));setTimeout(()=>msg(''),6000)}
 }
 const save=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+if(matchMedia('(pointer:coarse)').matches||/Android/i.test(navigator.userAgent))$('#fi').removeAttribute('accept');
 $('#fi').onchange=e=>e.target.files[0]&&open(e.target.files[0]);
 $('#rs').onclick=()=>{for(const[k,,,,,d]of S)$('#s_'+k).value=d;readP();CP=CP.map(()=>[[0,0],[1,1]]);pts=CP[cc];curveChanged();rotDefault();resetX()};
 const mn=$('#exm'),closeM=()=>{mn.hidden=true};
